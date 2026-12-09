@@ -431,22 +431,31 @@
   const tourEl = $('#tour'), stage = $('#stage'), houseSvg = $('#house'), copy = $('#tour-copy');
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  let SW = 0, SH = 0, isoS = 1, topS = 1, narrow = false, tourP = -1;
+  let SW = 0, SH = 0, isoS = 1, topS = 1, narrow = false, behind = false, stackY = .7, tourP = -1;
   const keys = () => [
-    { p: 0, fx: 600, fy: 450, th: -30, ph: 56, s: isoS, ox: narrow ? .5 : .69, oy: narrow ? .78 : .55 },
+    { p: 0, fx: 600, fy: 450, th: -30, ph: 56, s: isoS, ox: narrow ? .5 : .69, oy: narrow ? stackY : .55 },
     { p: .4, fx: 600, fy: 450, th: 0, ph: 10, s: topS, ox: .5, oy: .54 },
     { p: .7, fx: 150, fy: 870, th: 0, ph: 0, s: topS * 2.4, ox: .5, oy: .52 },
     { p: 1, fx: 150, fy: 900, th: 0, ph: 0, s: topS * 18, ox: .5, oy: .5 }
   ];
   const fitTour = () => {
-    SW = stage.clientWidth; SH = stage.clientHeight; narrow = SW < 900;
+    SW = stage.clientWidth; SH = stage.clientHeight; narrow = SW < 1100;
     houseSvg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
     topS = Math.min(SW * .86 / 1200, (SH - 90) * .84 / 900);
     const C = makeCam({ fx: 600, fy: 450, th: -30, ph: 56, s: 1, ox: 0, oy: 0 }, 0, 0);
     const xs = [], ys = [];
     [[-6, -6], [1206, -6], [1206, 906], [-6, 906]].forEach(([x, y]) => [0, PLAN.WH].forEach(z => { const [a, b] = C.p(x, y, z); xs.push(a); ys.push(b); }));
     const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
-    isoS = Math.min((narrow ? SW * .92 : SW * .52) / bw, (narrow ? SH * .36 : SH * .8) / bh);
+    if (narrow) {
+      const cb = copy.lastElementChild.getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+      const avail = SH - cb - 16;
+      behind = avail < 180;
+      stackY = behind ? .6 : (cb + avail / 2) / SH;
+      isoS = Math.min(SW * .92 / bw, (behind ? SH * .6 : avail * .92) / bh);
+    } else {
+      behind = false;
+      isoS = Math.min(SW * .52 / bw, SH * .8 / bh);
+    }
     tourP = -1;
   };
   const camAt = (p, t) => {
@@ -468,6 +477,7 @@
     tourP = p;
     if (scrollY > tourEl.offsetTop + tourEl.offsetHeight) return;
     renderHouse(houseSvg, camAt(p, reduce ? undefined : t), SW, SH, { labels: 1 - smooth(.42, .6, p), route: 1 - smooth(.8, .9, p), start: smooth(.45, .6, p) * (1 - smooth(.86, .95, p)) });
+    houseSvg.style.opacity = behind ? (.16 + .84 * smooth(.04, .16, p)).toFixed(3) : '1';
     copy.style.opacity = (1 - smooth(.02, .16, p)).toFixed(3);
     copy.style.transform = `translateY(${(-p * 220).toFixed(1)}px)`;
     stage.style.opacity = (1 - smooth(.82, .97, p)).toFixed(3);

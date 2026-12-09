@@ -395,6 +395,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 /* narrower laptops and panes */
 @media (max-width:1100px){
   .now-src{display:none}
+  .tour-copy{justify-content:flex-start;padding-top:96px}
 }
 @media (max-width:900px){
   .split,.hero-grid{grid-template-columns:minmax(0,1fr)}
