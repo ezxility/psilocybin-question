@@ -444,7 +444,7 @@
     if (vbW < 780) { vbW = 780; vbH = vbW * SH / SW; }
     const hx = narrow ? .5 : .66;
     extSvg.setAttribute('viewBox', `${(1080 - hx * vbW).toFixed(1)} ${(1000 - vbH).toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`);
-    ext.style.transform = 'none';
+    ext.style.display = ''; ext.style.transform = 'none';
     const d = $('#door-glow').getBoundingClientRect(), e = ext.getBoundingClientRect();
     ext.style.transformOrigin = `${(d.left + d.width / 2 - e.left).toFixed(1)}px ${(d.top + d.height * .6 - e.top).toFixed(1)}px`;
   };
@@ -456,8 +456,8 @@
   const drawExt = () => {
     const p = reduce ? 0 : tourProgress();
     inTour = scrollY < tourEl.offsetTop + tourEl.offsetHeight;
-    if (!inTour) { ext.style.visibility = 'hidden'; flash.style.opacity = '0'; return; }
-    ext.style.visibility = '';
+    if (!inTour) { ext.style.display = 'none'; flash.style.display = 'none'; return; }
+    ext.style.display = ''; flash.style.display = '';
     const z = smooth(.1, .9, p);
     ext.style.transform = `scale(${Math.pow(48, z * z).toFixed(4)})`;
     leaf.style.transform = `scaleX(${(1 - smooth(.42, .66, p)).toFixed(3)})`;
@@ -481,9 +481,12 @@
     { sign: 'The hallway', W: 1000, wall: ['#22150F', '#100907'], g1: 'rgba(255,150,70,.26)', g2: 'rgba(255,100,160,.16)', light: '#FFA552', gill: 'rgba(255,160,90,.18)', pool: 'rgba(255,140,60,.18)', shrooms: ['#FF8A3D'], spores: ['#FFB45C', '#FF6FD8'], n: 12, extra: 'frames' },
     { sign: 'The way out', wall: ['#241911', '#110B07'], g1: 'rgba(255,230,190,.32)', g2: 'rgba(150,200,255,.22)', light: '#FFE7C2', gill: 'rgba(255,230,200,.16)', pool: 'rgba(255,230,190,.22)', shrooms: ['#E8B87C', '#9FC6FF'], spores: ['#FFF1D6', '#BFD8FF'], n: 12, extra: 'daylight', flicker: 'none' }
   ];
-  const face = (cls, w, h, tf, inner = '', st = '') => `<div class="f ${cls}" style="width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:${tf};${st}">${inner}</div>`;
+  // Faces are built at K of their size and scaled up in 3D: they are soft gradients, so a third of the
+  // pixels looks the same but costs a ninth of the GPU tile memory (the cause of the scroll glitches).
+  const K = .34;
+  const face = (cls, w, h, tf, inner = '', st = '') => `<div class="f ${cls}" style="width:${(w * K).toFixed(1)}px;height:${(h * K).toFixed(1)}px;margin:${(-h * K / 2).toFixed(1)}px 0 0 ${(-w * K / 2).toFixed(1)}px;transform:${tf} scale(${(1 / K).toFixed(4)});${st}">${inner ? `<div class="fi" style="width:${w}px;height:${h}px;transform:scale(${K})">${inner}</div>` : ''}</div>`;
   const bb = (cls, x, y, z, inner = '', st = '') => `<div class="${cls}" style="transform:translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,${z.toFixed(0)}px);${st}">${inner}</div>`;
-  const SHROOM = `<svg viewBox="0 0 100 130" class="sh"><ellipse cx="50" cy="126" rx="40" ry="5" fill="var(--c)" opacity=".45"/><path d="M42 58Q37 96 35 128H65Q63 96 58 58Z" fill="#EAD7C3" opacity=".9"/><path d="M4 62Q8 14 50 10Q92 14 96 62Q50 74 4 62Z" fill="var(--c)"/><path d="M14 40Q30 18 50 16" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none"/><g fill="#fff" opacity=".55"><circle cx="34" cy="34" r="5"/><circle cx="62" cy="28" r="6"/><circle cx="76" cy="46" r="4"/></g><path d="M8 62Q50 74 92 62" stroke="#fff" stroke-opacity=".35" fill="none"/></svg>`;
+  const SHROOM = `<svg viewBox="-60 -40 220 190" class="sh"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="70" rx="105" ry="80" fill="var(--c)" opacity=".28" style="mask:none"/><ellipse cx="50" cy="126" rx="40" ry="5" fill="var(--c)" opacity=".45"/><path d="M42 58Q37 96 35 128H65Q63 96 58 58Z" fill="#EAD7C3" opacity=".9"/><path d="M4 62Q8 14 50 10Q92 14 96 62Q50 74 4 62Z" fill="var(--c)"/><path d="M14 40Q30 18 50 16" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none"/><g fill="#fff" opacity=".55"><circle cx="34" cy="34" r="5"/><circle cx="62" cy="28" r="6"/><circle cx="76" cy="46" r="4"/></g><path d="M8 62Q50 74 92 62" stroke="#fff" stroke-opacity=".35" fill="none"/></svg>`;
   cam.innerHTML = R3.map((r, i) => {
     seed = 101 + i * 37;
     const W = r.W || 1500, z0 = -i * D3, zc = z0 - D3 / 2;
@@ -494,7 +497,7 @@
     if (r.extra === 'mandala') back += '<div class="mandala"></div>';
     let s = `<div class="r3" data-i="${i}" style="${vars}">`;
     s += face('floor', W, D3, `translate3d(0,${H3 / 2}px,${zc}px) rotateX(90deg)`);
-    s += face('ceil', W, D3, `translate3d(0,${-H3 / 2}px,${zc}px) rotateX(-90deg)`, '<div class="gills"></div>');
+    s += face('ceil', W, D3, `translate3d(0,${-H3 / 2}px,${zc}px) rotateX(-90deg)`);
     s += face('wall side', D3, H3, `translate3d(${-W / 2}px,0,${zc}px) rotateY(90deg)`, side);
     s += face('wall side', D3, H3, `translate3d(${W / 2}px,0,${zc}px) rotateY(-90deg)`, side);
     s += face('wall back', W, H3, `translate3d(0,0,${z0 - D3}px)`, back);
@@ -506,14 +509,20 @@
       s += bb('shroom', dir * (W / 2 - 120 - rnd() * 160), H3 / 2, z0 - D3 * (.18 + .62 * rnd()), SHROOM, `--c:${c};--sw:${(big * .77).toFixed(0)}px;--sh:${big.toFixed(0)}px`);
       if (r.n > 10) { const sm = 60 + rnd() * 70; s += bb('shroom', -dir * (W / 2 - 90 - rnd() * 120), H3 / 2, z0 - D3 * (.15 + .7 * rnd()), SHROOM, `--c:${r.shrooms[(k + 1) % r.shrooms.length]};--sw:${(sm * .77).toFixed(0)}px;--sh:${sm.toFixed(0)}px`); }
     });
-    for (let k = 0; k < r.n; k++) s += bb('sp', (rnd() - .5) * W * .9, (rnd() - .55) * H3 * .8, z0 - D3 * (.05 + .95 * rnd()), '<i></i>', `--c:${r.spores[k % r.spores.length]};--d:${(5 + rnd() * 7).toFixed(1)}s;--dl:${(-rnd() * 8).toFixed(1)}s`);
+    for (let k = 0; k < Math.ceil(r.n / 2); k++) s += bb('sp', (rnd() - .5) * W * .9, (rnd() - .55) * H3 * .8, z0 - D3 * (.05 + .95 * rnd()), '<i></i>', `--c:${r.spores[k % r.spores.length]};--d:${(5 + rnd() * 7).toFixed(1)}s;--dl:${(-rnd() * 8).toFixed(1)}s`);
     if (r.extra === 'pills') [[-260, -40, .4], [40, -150, .55], [300, -10, .7]].forEach(([x, y, z], k) => { s += bb('pill3', x, y, z0 - D3 * z, `<i style="animation-delay:${-k * 3}s"></i>`); });
     if (r.extra === 'tubes') [[-W / 2 + 110, .3], [-W / 2 + 110, .6], [W / 2 - 110, .4], [W / 2 - 110, .75]].forEach(([x, z]) => { s += bb('tube', x, H3 / 2, z0 - D3 * z); });
     return s + '</div>';
   }).join('');
   const r3 = $$('.r3', cam);
   let PERS = 720, Bs = [], curZ = 0, look = [0, 0], lookT = [0, 0];
+  const figs = $$('.room .fig-col');
+  const fitSticky = () => {
+    // fits under the 60px bar: pin it whole. Taller than the window: let it scroll fully in, then pin by its bottom edge.
+    figs.forEach(f => { const top = Math.min(96, innerHeight - f.offsetHeight - 12); f.style.top = top === 96 ? '' : `${Math.round(top)}px`; });
+  };
   const layoutWorld = () => {
+    fitSticky();
     PERS = Math.max(innerWidth / 2, 380);
     vp.style.perspective = PERS + 'px';
     const vh = innerHeight;
@@ -534,13 +543,17 @@
     return [-(rooms.length + .3 * out) * D3, out];
   };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') lookT = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
+  let lastT = 0;
   const frame = now => {
     requestAnimationFrame(frame);
-    if (document.hidden) return;
+    if (document.hidden) { lastT = 0; return; }
+    const dt = lastT ? Math.min(100, now - lastT) : 16; lastT = now;
     const [tz, out] = targetZ();
-    curZ = reduce ? tz : curZ + (tz - curZ) * .1;
+    // follow the scroll on real time (not per frame), so dropped frames never make the camera fall behind
+    curZ = reduce ? tz : tz + (curZ - tz) * Math.exp(-dt / 90);
     if (Math.abs(tz - curZ) < .2) curZ = tz;
-    look = look.map((v, i) => v + (lookT[i] - v) * .04);
+    const lk = 1 - Math.exp(-dt / 350);
+    look = look.map((v, i) => v + (lookT[i] - v) * lk);
     const d = -curZ, ph = 2 * Math.PI * d / D3, still = reduce ? 0 : 1;
     const cx = Math.sin(ph) * 90 * still;
     const bob = Math.sin(d / 150) * 7 * still;
@@ -550,7 +563,9 @@
     cam.style.transform = `translateZ(${PERS}px) rotateZ(${roll.toFixed(3)}deg) rotateX(${pitch.toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg) translate3d(${(-cx).toFixed(1)}px,${(-(EYE + bob)).toFixed(1)}px,${(-curZ).toFixed(1)}px)`;
     r3.forEach((el, i) => {
       const show = curZ > -(i + 1) * D3 - 40 && -i * D3 > curZ - 2.4 * D3;
-      if (el.style.display !== (show ? '' : 'none')) el.style.display = show ? '' : 'none';
+      // visibility (not display) keeps each room's layers built, so a room appearing ahead costs no rebuild
+      const v = show ? 'visible' : 'hidden';
+      if (el.style.visibility !== v) el.style.visibility = v;
     });
     const op = inTour ? smooth(.86, .98, reduce ? 1 : tourProgress()) : 1 - .55 * out;
     vp.style.opacity = op.toFixed(3);
