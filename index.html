@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Psilocybin Question</title>
+<meta name="description" content="A walk-through in nine rooms: should the FDA approve psilocybin therapy? The evidence, the strongest case against it, and what doing it right would look like.">
+<meta property="og:title" content="The Psilocybin Question: a walk-through in nine rooms">
+<meta property="og:description" content="The FDA could approve its first classic psychedelic. Walk through the case for yes, including the strongest case against it.">
+<meta property="og:image" content="https://ezxility.github.io/psilocybin-question/carousel/panel-01.jpg">
+<meta property="og:type" content="website">
+<meta name="claude:search" content="An interactive scrollytelling house tour arguing that the FDA should approve psilocybin therapy under professional guidance. A 3D model house turns into a floor plan as you scroll, then you walk room by room: a gut-check poll at the front door, a guess-then-reveal clinical trial chart in the lab, a brain network you rewire through an open window, a blind capsule test in a dark room, a drag-apart Venn diagram in the living room, a treatment room with hotspots, a timeline in the hallway, and sources tagged scholarly or popular.">
+<link rel="stylesheet" href="site.css">
+<!--
+  HOW TO EDIT: every bit of text below is plain HTML. Change the words between the tags.
+  Interactive parts are driven by site.js; their numbers come only from the essay.
+-->
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#tour">The Psilocybin Question</a>
+    <nav class="rail" aria-label="Rooms">
+      <a href="#top" title="Front door">1</a>
+      <a href="#problem" title="Waiting room">2</a>
+      <a href="#evidence" title="The lab">3</a>
+      <a href="#window" title="The window">4</a>
+      <a href="#catch" title="The dark room">5</a>
+      <a href="#answer" title="Living room">6</a>
+      <a href="#guidance" title="Treatment room">7</a>
+      <a href="#why-now" title="The hallway">8</a>
+      <a href="#take" title="The way out">9</a>
+    </nav>
+    <button class="plan-btn" id="plan-btn" aria-expanded="false" aria-controls="plan-pop">
+      <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 1h22v16H1zM9 1v7M1 8h12M13 8v9M17 1v7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span id="here" data-guard="skip">Floor plan</span>
+    </button>
+    <span class="now-src" id="now-src" aria-live="polite"></span>
+  </div>
+  <div class="plan-pop" id="plan-pop" hidden>
+    <div class="pop-head"><p class="fig-title">Floor plan</p><p class="small">Click a room to walk there.</p></div>
+    <svg id="plan-mini" class="model" data-guard="skip" role="group" aria-label="Floor plan of the nine rooms"></svg>
+  </div>
+</header>
+
+<main id="house-main">
+
+<!-- ============ INTRO: THE MODEL HOUSE ============ -->
+<section class="tour" id="tour" aria-label="Intro">
+  <div class="stage" id="stage">
+    <svg id="house" class="model" data-guard="skip" aria-hidden="true"></svg>
+    <div class="wrap tour-copy" id="tour-copy">
+      <p class="kicker">A walk-through in nine rooms</p>
+      <h1>The Psilocybin Question</h1>
+      <p class="lede">The FDA is deciding whether to approve its first classic psychedelic. Walk through the case for yes, room by room, including the strongest case against it.</p>
+      <p class="tour-meta"><span>About ten minutes</span><span>Best on a laptop</span><span>Nothing you click leaves your browser</span></p>
+      <p class="cue">Scroll to walk in <span aria-hidden="true">&darr;</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1. FRONT DOOR ============ -->
+<section class="room hero" id="top" data-door="l" data-src="POPULAR · Kuntz, Psychiatric Times">
+  <div class="wrap room-box">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="plaque"><span class="rn" data-guard="skip">01</span><span class="rname">Front door</span><span class="role">The question</span></p>
+        <h2 class="h1">The FDA could approve its first classic psychedelic. <span class="accent">Should it?</span></h2>
+        <p class="lede">On Nov 9, 2026, Compass Pathways filed COMP360, a lab-made psilocybin, for treatment-resistant depression. Here’s the case for yes, including the strongest case against it.</p>
+        <div class="gut" id="gut1">
+          <p class="gut-q">Before you walk in: what’s your gut answer?</p>
+          <div class="choices" role="group" aria-label="Your gut answer">
+            <button class="choice" data-v="Yes">Yes</button>
+            <button class="choice" data-v="Not yet">Not yet</button>
+            <button class="choice" data-v="No">No</button>
+          </div>
+          <p class="gut-out" id="gut1-out" aria-live="polite">Your answer stays on this page. We’ll ask again on the way out.</p>
+        </div>
+      </div>
+      <figure class="board" aria-label="Approval status tracker">
+        <div class="board-head">
+          <span>COMP360 psilocybin</span>
+          <span class="tag"><b class="popular">POPULAR</b>Kuntz 2026</span>
+        </div>
+        <p class="board-sub">For treatment-resistant depression</p>
+        <div class="board-big"><span class="days" id="days" data-guard="skip">0</span><span class="days-l">days under FDA review</span></div>
+        <ol class="track">
+          <li class="done"><i></i><b>Filed</b><span>Nov 9, 2026</span></li>
+          <li class="live"><i></i><b>FDA review</b><span>Now</span></li>
+          <li class="next"><i>?</i><b>Decision</b><span>Not yet</span></li>
+        </ol>
+        <p class="board-foot">If approved, it would be the first classic psychedelic medicine the FDA has ever approved. Status last checked <span data-guard="skip">Dec 7, 2026</span>.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. WAITING ROOM ============ -->
+<section class="room" id="problem" data-door="r" data-src="">
+  <div class="wrap room-box">
+    <div class="split">
+      <div class="txt">
+        <p class="plaque"><span class="rn" data-guard="skip">02</span><span class="rname">Waiting room</span><span class="role">The problem</span></p>
+        <h2>Do you feel better, or do you <span class="accent">just feel less?</span></h2>
+        <p>Treatment-resistant depression means you’ve already gone through many other medications. People in this spot keep running out of options.</p>
+        <p>That’s exactly who Goodwin’s trial tested psilocybin on: people who had already gone through many other medications.</p>
+      </div>
+      <figure class="fig-col">
+        <div class="panel pills" id="pills">
+          <p class="fig-title">Still waiting</p>
+          <div class="pill-row">
+            <div class="pill tried"><span class="cap"></span><span class="pl">Tried</span></div>
+            <div class="pill tried"><span class="cap"></span><span class="pl">Tried</span></div>
+            <div class="pill tried"><span class="cap"></span><span class="pl">Tried</span></div>
+            <div class="pill next"><span class="cap">?</span><span class="pl">Next?</span></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. THE LAB ============ -->
+<section class="room lab" id="evidence" data-door="l" data-src="SCHOLARLY · Goodwin et al., NEJM 2022">
+  <div class="wrap room-box">
+    <div class="split">
+      <div class="txt">
+        <div class="meta"><p class="plaque"><span class="rn" data-guard="skip">03</span><span class="rname">The lab</span><span class="role">The evidence</span></p><span class="tag"><b class="scholarly">SCHOLARLY</b>Goodwin et al., NEJM 2022</span></div>
+        <h2>One dose. <span class="accent">Bigger dose, bigger drop.</span></h2>
+        <p>233 adults with treatment-resistant depression got one dose of psilocybin, either 25 mg, 10 mg, or 1 mg, “along with psychological support.” Then their depression scores were checked three weeks later.</p>
+        <blockquote class="quote"><q>dose-dependent increases in receptor occupancy and subjective effects</q><cite>Goodwin et al. <span data-guard="skip">1645</span></cite></blockquote>
+        <p class="react">Same therapist support for everyone, and the bigger dose still worked best.</p>
+        <details class="deep">
+          <summary>What this doesn’t show</summary>
+          <ul>
+            <li>The 10 mg group isn’t charted here.</li>
+            <li>By week 12, the 25 mg group’s advantage was no longer showing.</li>
+            <li>The study was funded by Compass, the company that makes the drug.</li>
+            <li>The authors admit the strong experience at higher doses <q>reduces the effectiveness of the double-blind structure of the trial</q> (Goodwin et al. <span data-guard="skip">1645</span>). People on 25 mg could probably tell.</li>
+          </ul>
+        </details>
+      </div>
+      <figure class="fig-col">
+        <div class="panel" id="guess">
+          <p class="fig-title">Drop in depression score after three weeks</p>
+          <div class="bars" id="bars">
+            <div class="bar-row r25">
+              <span class="bl">25 mg</span>
+              <div class="track-b"><div class="ghost" id="ghost"></div><div class="fill" id="fill25"></div><span class="qmark" id="q25">?</span></div>
+              <span class="bv" id="v25"><b>12</b> points</span>
+            </div>
+            <div class="bar-row r1">
+              <span class="bl">1 mg</span>
+              <div class="track-b"><div class="fill grey" id="fill1"></div></div>
+              <span class="bv"><b>5.4</b> points</span>
+            </div>
+            <div class="axis" aria-hidden="true" data-guard="skip"><span style="left:0">0</span><span style="left:25%">5</span><span style="left:50%">10</span><span style="left:75%">15</span><span style="left:100%">20</span></div>
+          </div>
+          <div class="controls" id="g-controls">
+            <label for="g-range" class="ctl-l">The 1 mg group dropped 5.4 points. Your guess for 25 mg?</label>
+            <div class="range-row">
+              <input type="range" id="g-range" min="0" max="20" step="0.5" value="5.5">
+              <output id="g-out" for="g-range" data-guard="skip">5.5</output>
+            </div>
+            <div class="btns">
+              <button class="btn" id="g-reveal">Lock in my guess</button>
+              <button class="btn ghost-btn" id="g-skip">Just show me</button>
+            </div>
+          </div>
+          <p class="result" id="g-result" aria-live="polite"></p>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. THE WINDOW ============ -->
+<section class="room" id="window" data-door="r" data-src="POPULAR · Hopkin, BrainFacts.org 2024">
+  <div class="wrap room-box">
+    <div class="split">
+      <div class="txt">
+        <div class="meta"><p class="plaque"><span class="rn" data-guard="skip">04</span><span class="rname">The window</span><span class="role">How it might work</span></p><span class="tag"><b class="popular">POPULAR</b>Hopkin, BrainFacts 2024</span></div>
+        <h2>It reopens a window for the brain <span class="accent">to rewire.</span></h2>
+        <p>Critical periods are windows early in life when <q>neuronal connections are built, strengthened, or removed as an individual interacts with the world.</q> They get hard to reopen as we get older.</p>
+        <p>Neuroscientist Gül Dölen says psychedelics can act as a <q>master key</q> that unlocks them again. So what happens while the window is open matters a lot.</p>
+        <p class="warn">Caveat: this was shown in mice. It isn’t proven in people yet.</p>
+        <details class="deep">
+          <summary>Go deeper</summary>
+          <p>Dölen’s lab found a critical period when young mice learn the rewards of being social. Adult mice usually spend more time alone, but after being given a psychedelic, they chose to be social again. The research started with MDMA, and her team was surprised to find other psychedelics, including psilocybin, reopened the window too.</p>
+        </details>
+      </div>
+      <figure class="fig-col">
+        <div class="panel" id="win">
+          <div class="win-head">
+            <p class="fig-title">Try it: rewire while it’s open</p>
+            <span class="win-state" id="win-state">Closed</span>
+          </div>
+          <div class="wframe">
+            <svg id="net" viewBox="0 0 600 400" role="group" aria-label="Brain network seen through a window. Open the window, then select two neurons to connect them, or select a line to remove it."></svg>
+            <div class="sash" aria-hidden="true"></div>
+          </div>
+          <div class="timer" aria-hidden="true"><i id="timer"></i></div>
+          <p class="hint" id="win-msg" aria-live="polite">Closed: connections are hard to change. Open the window, then click two neurons to connect them or click a line to remove it.</p>
+          <div class="btns">
+            <button class="btn" id="win-open">Open the window</button>
+            <button class="btn ghost-btn" id="win-close" disabled>Close it now</button>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. THE DARK ROOM ============ -->
+<section class="room dark catch" id="catch" data-door="l" data-src="SCHOLARLY · Szigeti et al., eLife 2021">
+  <div class="wrap room-box">
+    <div class="split">
+      <div class="txt">
+        <div class="meta"><p class="plaque"><span class="rn" data-guard="skip">05</span><span class="rname">The dark room</span><span class="role">The catch</span></p><span class="tag"><b class="scholarly">SCHOLARLY</b>Szigeti et al., eLife 2021</span></div>
+        <h2>Is it just <span class="accent">placebo?</span></h2>
+        <p>191 people who were already microdosing ran their own blind test: real capsules mixed with empty ones, so they wouldn’t know which they took. People improved, but <q>the placebo group also improved and no significant between-groups differences were observed.</q></p>
+        <blockquote class="quote"><q>anecdotal benefits of microdosing can be explained by the placebo effect</q><cite>Szigeti et al.</cite></blockquote>
+        <p class="react">Hard to ignore. But this was microdosing, not one big dose with a therapist.</p>
+        <details class="deep">
+          <summary>Why this one is hard to dismiss</summary>
+          <p>Szigeti worked at Imperial College, the same lab Pollan visited, so this isn’t a team trying to stop psilocybin. And Goodwin’s own trial raised the same worry about blinding. Every trial has to answer it: how much can expectation do on its own?</p>
+        </details>
+      </div>
+      <figure class="fig-col">
+        <div class="panel" id="blind">
+          <p class="fig-title">The setup</p>
+          <div class="caps" id="caps"></div>
+          <div class="switch-row">
+            <button class="switch" id="mix" aria-pressed="false"><span class="plate" aria-hidden="true"><span class="tog"></span></span><span class="sw-l">Turn the lights off</span></button>
+            <p class="small" id="mix-l">Lights on: you can see which capsule is real.</p>
+          </div>
+          <hr class="sep">
+          <p class="fig-title">How often were guesses right?</p>
+          <div class="dots-wrap">
+            <svg id="dotgrid" viewBox="0 0 320 320" aria-label="100 dots, one per percent of guesses"></svg>
+            <div class="dot-side">
+              <p class="big-stat" id="pct" data-guard="skip">?</p>
+              <p class="small" id="pct-l">Make a guess first.</p>
+            </div>
+          </div>
+          <div class="controls" id="c-controls">
+            <label for="c-range" class="ctl-l">Your guess: how often did people guess their capsule right?</label>
+            <div class="range-row"><input type="range" id="c-range" min="0" max="100" step="1" value="50"><output id="c-out" for="c-range" data-guard="skip">50%</output></div>
+            <div class="btns"><button class="btn" id="c-reveal">Lock in my guess</button></div>
+          </div>
+          <p class="result" id="c-result" aria-live="polite"></p>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. LIVING ROOM ============ -->
+<section class="room living" id="answer" data-door="r" data-src="POPULAR · Pollan, The New Yorker 2015">
+  <div class="wrap room-box">
+    <div class="split">
+      <div class="txt">
+        <div class="meta"><p class="plaque"><span class="rn" data-guard="skip">06</span><span class="rname">Living room</span><span class="role">My answer</span></p><span class="tag"><b class="popular">POPULAR</b>Pollan, New Yorker 2015</span></div>
+        <h2>It works, even if we can’t <span class="accent">separate drug from expectation.</span></h2>
+        <p>If the brain rewires as you experience things, expectation isn’t noise getting in the way of the medicine. It’s part of how the medicine works.</p>
+        <blockquote class="quote"><q>not by its veracity, which is unknowable, but by its fruits</q><cite>William James, quoted in Pollan</cite></blockquote>
+        <p class="react">We may never fully separate them. The results are real.</p>
+        <details class="deep">
+          <summary>Go deeper</summary>
+          <p>Back in 2015, researcher Roland Griffiths believed psilocybin worked because of the experience, <q>not by changing the brain’s long-term chemistry, as a conventional psychiatric drug like Prozac does</q> (Pollan). Newer research on brain plasticity suggests he may have had only half the answer: the experience and the changes in the brain could be working together.</p>
+        </details>
+      </div>
+      <figure class="fig-col">
+        <div class="panel" id="venn-p">
+          <p class="fig-title">Try it: pull them apart</p>
+          <svg id="venn" viewBox="0 0 640 380" aria-label="Two overlapping circles, the drug and experience plus expectation. Drag either circle sideways, or focus it and use the arrow keys."></svg>
+          <p class="hint" id="venn-msg" aria-live="polite">Drag either circle sideways. Keyboard: focus a circle and use the arrow keys.</p>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. TREATMENT ROOM ============ -->
+<section class="room treat" id="guidance" data-door="l" data-src="Hopkin · Goodwin · Pollan">
+  <div class="wrap room-box">
+    <div class="txt wide">
+      <p class="plaque"><span class="rn" data-guard="skip">07</span><span class="rname">Treatment room</span><span class="role">The right guidance</span></p>
+      <h2>Not a pill <span class="accent">to take home.</span></h2>
+      <p>If the experience is part of the medicine, the FDA can’t just approve a pill. It has to cover the setting. This is the room the whole tour was walking toward.</p>
+    </div>
+    <div class="tr-grid">
+      <figure class="fig-col">
+        <div class="panel">
+          <p class="fig-title">Walk the room</p>
+          <svg id="troom" viewBox="0 0 520 400" data-guard="skip" role="group" aria-label="Floor plan of a treatment room with three stops: a screening desk, a couch with a guide's chair, and a table for talking it through afterward.">
+            <rect x="20" y="20" width="480" height="360" class="tf"/>
+            <rect x="180" y="14" width="160" height="12" class="tw-glass"/>
+            <path d="M20 20H180M340 20H500V380H480M400 380H20V20" class="tw"/>
+            <path d="M480 380V300" class="tw-leaf"/><path d="M400 380A80 80 0 0 1 480 300" class="tw-arc"/>
+            <g class="zone" data-step="1">
+              <rect x="300" y="236" width="128" height="46" rx="4"/><rect x="318" y="296" width="32" height="28" rx="6"/><rect x="378" y="296" width="32" height="28" rx="6"/><rect x="348" y="200" width="32" height="26" rx="6"/>
+              <text x="364" y="350" text-anchor="middle">Before</text>
+            </g>
+            <g class="zone" data-step="2">
+              <rect x="48" y="56" width="196" height="72" rx="16"/><rect x="56" y="64" width="40" height="56" rx="10"/><rect x="270" y="64" width="60" height="60" rx="14"/><circle cx="74" cy="162" r="14"/><circle cx="452" cy="70" r="24"/>
+              <text x="190" y="162" text-anchor="middle">During</text>
+            </g>
+            <g class="zone" data-step="3">
+              <circle cx="130" cy="280" r="42"/><circle cx="66" cy="280" r="16"/><circle cx="194" cy="280" r="16"/>
+              <text x="130" y="350" text-anchor="middle">After</text>
+            </g>
+            <g class="hs" data-step="1" tabindex="0" role="button" aria-label="Before: get screened first"><circle class="ring" cx="364" cy="259" r="24"/><circle cx="364" cy="259" r="16"/><text x="364" y="265" text-anchor="middle">1</text></g>
+            <g class="hs" data-step="2" tabindex="0" role="button" aria-label="During: a trained guide stays with you"><circle class="ring" cx="300" cy="150" r="24"/><circle cx="300" cy="150" r="16"/><text x="300" y="156" text-anchor="middle">2</text></g>
+            <g class="hs" data-step="3" tabindex="0" role="button" aria-label="After: help making sense of what happened"><circle class="ring" cx="130" cy="280" r="24"/><circle cx="130" cy="280" r="16"/><text x="130" y="286" text-anchor="middle">3</text></g>
+          </svg>
+          <p class="hint">Click a stop in the room, or hover a step.</p>
+        </div>
+      </figure>
+      <ol class="steps">
+        <li class="step" data-step="1" tabindex="-1">
+          <span class="num">1</span>
+          <p class="when">Before</p>
+          <h3>Get screened first</h3>
+          <blockquote class="quote sm"><q>suicidality demands clinical vigilance in future trials of psilocybin for depression</q><cite>Goodwin et al. <span data-guard="skip">1645</span> · <b class="mini s">SCHOLARLY</b></cite></blockquote>
+        </li>
+        <li class="step" data-step="2" tabindex="-1">
+          <span class="num">2</span>
+          <p class="when">During</p>
+          <h3>A trained guide stays with you</h3>
+          <blockquote class="quote sm"><q>The drugs have to be administered in a very particular setting</q><cite>Gül Dölen, quoted in Hopkin · <b class="mini">POPULAR</b></cite></blockquote>
+          <blockquote class="quote sm"><q>apart from the molecules involved, a psychedelic therapy session and a recreational psychedelic experience have very little in common</q><cite>Pollan · <b class="mini">POPULAR</b></cite></blockquote>
+        </li>
+        <li class="step" data-step="3" tabindex="-1">
+          <span class="num">3</span>
+          <p class="when">After</p>
+          <h3>Help making sense of what happened</h3>
+          <blockquote class="quote sm"><q>will be particularly vulnerable as their brains are being rewired</q><cite>Hopkin · <b class="mini">POPULAR</b></cite></blockquote>
+          <blockquote class="quote sm"><q>we can’t monitor somebody for six weeks to keep them safe from unwanted effects</q><cite>Jennifer Mitchell, quoted in Hopkin · <b class="mini">POPULAR</b></cite></blockquote>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. THE HALLWAY ============ -->
+<section class="room" id="why-now" data-door="r" data-src="POPULAR · Stone, NPR 2024 · Kuntz 2026">
+  <div class="wrap room-box">
+    <div class="split">
+      <div class="txt">
+        <div class="meta"><p class="plaque"><span class="rn" data-guard="skip">08</span><span class="rname">The hallway</span><span class="role">Why now</span></p><span class="tag"><b class="popular">POPULAR</b>Stone, NPR · Kuntz 2026</span></div>
+        <h2>The FDA has <span class="accent">said no before.</span></h2>
+        <p>Psilocybin is next in line. A yes isn’t automatic.</p>
+        <p class="small">Status last checked <span data-guard="skip">Dec 7, 2026</span>, per Compass Pathways.</p>
+      </div>
+      <figure class="fig-col">
+        <ol class="tl">
+          <li class="no"><i></i><p class="tl-d">2024</p><p><b>FDA rejects MDMA-assisted therapy for PTSD</b> and asks for more research.</p></li>
+          <li class="done"><i></i><p class="tl-d">Nov 9, 2026</p><p><b>Compass files COMP360 psilocybin</b> for treatment-resistant depression.</p></li>
+          <li class="live"><i></i><p class="tl-d">Now</p><p><b>Under FDA review</b> for <span class="days" data-guard="skip">0</span> days. No decision yet.</p></li>
+          <li class="next"><i></i><p class="tl-d">If approved</p><p><b>Still Schedule I.</b> The DEA has to reschedule it before it can be sold.</p></li>
+        </ol>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. THE WAY OUT ============ -->
+<section class="room take" id="take" data-door="l" data-exit="r" data-src="">
+  <div class="wrap room-box">
+    <div class="split">
+      <div class="txt">
+        <p class="plaque"><span class="rn" data-guard="skip">09</span><span class="rname">The way out</span><span class="role">My take</span></p>
+        <h2>Approve it. <span class="accent">Do it right.</span></h2>
+        <p class="lede">Waiting for a perfect answer means waiting forever, while people keep running out of options. Medicine should help you feel like yourself, not less like yourself.</p>
+      </div>
+      <figure class="fig-col">
+        <div class="panel gut" id="gut2">
+          <p class="gut-q">So, same question. Should the FDA approve psilocybin?</p>
+          <p class="gut-was" id="gut-was">You didn’t answer at the front door. That’s fine.</p>
+          <div class="choices" role="group" aria-label="Your answer now">
+            <button class="choice" data-v="Yes">Yes</button>
+            <button class="choice" data-v="Not yet">Not yet</button>
+            <button class="choice" data-v="No">No</button>
+          </div>
+          <p class="gut-out" id="gut2-out" aria-live="polite"></p>
+          <p class="cta">Agree? Disagree? Tell me why in the comments on @________.</p>
+          <div class="share">
+            <button class="btn ghost-btn" id="copy-link">Copy the link to this tour</button>
+            <p class="small" id="copy-out" aria-live="polite">Send it to someone who’d disagree with you.</p>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OUTSIDE: SOURCES ============ -->
+<section class="outside sources" id="sources">
+  <div class="wrap">
+    <p class="kicker">Back outside</p>
+    <div class="src-head">
+      <h2>Sources</h2>
+      <div class="mix" aria-label="Source mix: 2 scholarly, 4 popular, 1 press release" data-guard="skip">
+        <span class="m-s" style="flex:2">2 scholarly</span><span class="m-p" style="flex:4">4 popular</span><span class="m-x" style="flex:1">1 press</span>
+      </div>
+      <div class="filters" role="group" aria-label="Filter sources">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="s">Scholarly</button>
+        <button class="chip" data-f="p">Popular</button>
+      </div>
+    </div>
+    <ul class="src-list" id="src-list" data-guard="skip"></ul>
+  </div>
+</section>
+
+<!-- ============ OUTSIDE: CAROUSEL ============ -->
+<section class="outside gallery" id="swipe">
+  <div class="wrap">
+    <div class="gal-head">
+      <h2>Take it with you</h2>
+      <p>The same argument in nine panels, built to be swiped on Instagram.</p>
+      <div class="btns"><button class="btn ghost-btn" id="gal-prev" aria-label="Previous panel">&larr;</button><button class="btn ghost-btn" id="gal-next" aria-label="Next panel">&rarr;</button></div>
+    </div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Carousel panels">
+      <img src="carousel/panel-01.jpg" alt="Panel 1: The FDA could approve its first classic psychedelic. Should it?" loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-02.jpg" alt="Panel 2: Do you feel better, or do you just feel less?" loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-03.jpg" alt="Panel 3: One dose. Bigger dose, bigger drop." loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-04.jpg" alt="Panel 4: It reopens a window for the brain to rewire." loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-05.jpg" alt="Panel 5: Is it just placebo?" loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-06.jpg" alt="Panel 6: It works, even if we can't separate drug from expectation." loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-07.jpg" alt="Panel 7: Not a pill to take home." loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-08.jpg" alt="Panel 8: The FDA has said no before." loading="lazy" width="1080" height="1350">
+      <img src="carousel/panel-09.jpg" alt="Panel 9: Approve it. Do it right." loading="lazy" width="1080" height="1350">
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>@________</span>
+    <span>Status last checked <span data-guard="skip">Dec 7, 2026</span>. Nothing you click here leaves your browser.</span>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
