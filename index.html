@@ -9,7 +9,7 @@
 <meta property="og:description" content="The FDA could approve its first classic psychedelic. Walk through the case for yes, including the strongest case against it.">
 <meta property="og:image" content="https://ezxility.github.io/psilocybin-question/carousel/panel-01.jpg">
 <meta property="og:type" content="website">
-<meta name="claude:search" content="An interactive scrollytelling house tour arguing that the FDA should approve psilocybin therapy under professional guidance. A 3D model house turns into a floor plan as you scroll, then you walk room by room: a gut-check poll at the front door, a guess-then-reveal clinical trial chart in the lab, a brain network you rewire through an open window, a blind capsule test in a dark room, a drag-apart Venn diagram in the living room, a treatment room with hotspots, a timeline in the hallway, and sources tagged scholarly or popular.">
+<meta name="claude:search" content="An interactive scrollytelling house tour arguing that the FDA should approve psilocybin therapy under professional guidance. You start outside a glowing mushroom house at night, walk through its round door, then move in first person through dim, orange-lit psychedelic rooms: a gut-check poll at the front door, a guess-then-reveal clinical trial chart in the lab, a brain network you rewire through an open window, a blind capsule test in a dark room, a drag-apart Venn diagram in the living room, a treatment room with hotspots, a timeline in the hallway, and sources tagged scholarly or popular.">
 <link rel="stylesheet" href="site.css">
 <!--
   HOW TO EDIT: every bit of text below is plain HTML. Change the words between the tags.
@@ -17,6 +17,8 @@
 -->
 </head>
 <body>
+
+<div id="world" aria-hidden="true" data-guard="skip"><div class="vp" id="vp"><div class="cam" id="cam"></div></div><div class="vig"></div><div class="flash" id="flash"></div></div>
 
 <header class="bar">
   <div class="wrap bar-in">
@@ -49,13 +51,54 @@
 <!-- ============ INTRO: THE MODEL HOUSE ============ -->
 <section class="tour" id="tour" aria-label="Intro">
   <div class="stage" id="stage">
-    <svg id="house" class="model" data-guard="skip" aria-hidden="true"></svg>
+    <div class="ext" id="ext" aria-hidden="true" data-guard="skip">
+      <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040208"/><stop offset=".55" stop-color="#120818"/><stop offset=".78" stop-color="#2A0E18"/><stop offset="1" stop-color="#3C1510"/></linearGradient>
+          <radialGradient id="g-horizon"><stop offset="0" stop-color="#FF7A2A" stop-opacity=".45"/><stop offset="1" stop-color="#FF7A2A" stop-opacity="0"/></radialGradient>
+          <radialGradient id="g-halo"><stop offset="0" stop-color="#FF9A3C" stop-opacity=".32"/><stop offset=".6" stop-color="#FF5A8A" stop-opacity=".08"/><stop offset="1" stop-color="#FF5A8A" stop-opacity="0"/></radialGradient>
+          <radialGradient id="g-cap" cx=".42" cy=".3" r=".85"><stop offset="0" stop-color="#E85A2E"/><stop offset=".45" stop-color="#A42E1C"/><stop offset="1" stop-color="#2E0A08"/></radialGradient>
+          <linearGradient id="g-stem" x1="0" x2="1"><stop offset="0" stop-color="#3E2A24"/><stop offset=".45" stop-color="#B99C82"/><stop offset=".7" stop-color="#8A6E5C"/><stop offset="1" stop-color="#2E1E1A"/></linearGradient>
+          <radialGradient id="g-door" cx=".5" cy=".65" r=".7"><stop offset="0" stop-color="#FFF3DC"/><stop offset=".35" stop-color="#FFB45C"/><stop offset="1" stop-color="#C4501A"/></radialGradient>
+          <radialGradient id="g-win"><stop offset="0" stop-color="#FFE7B8"/><stop offset=".5" stop-color="#FF9A3C"/><stop offset="1" stop-color="#9A3A12"/></radialGradient>
+          <linearGradient id="g-under" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB070" stop-opacity=".7"/><stop offset="1" stop-color="#FF6A2A" stop-opacity=".15"/></linearGradient>
+          <pattern id="p-gill" width="9" height="60" patternUnits="userSpaceOnUse"><path d="M4.5 0V60" stroke="#2A0C08" stroke-width="2"/></pattern>
+          <symbol id="mini" viewBox="0 0 40 50"><path d="M17 24Q16 38 15 50H25Q24 38 23 24Z" fill="#E8D5C0" opacity=".85"/><path d="M2 26Q4 6 20 5Q36 6 38 26Q20 31 2 26Z" style="fill:var(--c)"/><path d="M8 24Q20 28 32 24" stroke="#fff" stroke-opacity=".5" fill="none"/></symbol>
+        </defs>
+        <rect x="-3000" y="-2000" width="7600" height="3200" fill="url(#g-sky)"/>
+        <g id="stars" fill="#FFF3E0"></g>
+        <ellipse cx="1080" cy="770" rx="1100" ry="280" fill="url(#g-horizon)"/>
+        <path d="M-3000 770Q-900 640 160 720T1180 700T2200 690T4600 750V2000H-3000Z" fill="#0F0710"/>
+        <path d="M-3000 850Q800 810 4600 850V2000H-3000Z" fill="#090407"/>
+        <ellipse cx="1080" cy="600" rx="620" ry="460" fill="url(#g-halo)" class="pulse"/>
+        <path d="M940 520C925 640 915 760 900 885Q1080 905 1260 885C1245 760 1235 640 1220 520Z" fill="url(#g-stem)"/>
+        <g stroke="#2A1A15" stroke-opacity=".4" fill="none" stroke-width="2"><path d="M975 540C966 650 960 760 950 884"/><path d="M1020 545C1015 650 1012 700 1010 760"/><path d="M1150 545C1152 650 1155 700 1160 760"/><path d="M1190 540C1196 650 1202 760 1212 884"/></g>
+        <g class="wins"><circle cx="982" cy="650" r="30" fill="url(#g-win)"/><circle cx="1180" cy="670" r="26" fill="url(#g-win)"/><circle cx="1080" cy="575" r="20" fill="url(#g-win)"/></g>
+        <g fill="none" stroke="#1A0D08" stroke-width="6"><circle cx="982" cy="650" r="30"/><circle cx="1180" cy="670" r="26"/><circle cx="1080" cy="575" r="20"/><path d="M952 650H1012M982 620V680M1154 670H1206M1180 644V696"/></g>
+        <path id="door-glow" d="M1030 886V800A50 56 0 0 1 1130 800V886Z" fill="url(#g-door)"/>
+        <g id="door-leaf"><path d="M1030 886V800A50 56 0 0 1 1130 800V886Z" fill="#3A1F14"/><path d="M1055 750V886M1080 744V886M1105 750V886" stroke="#24120B" stroke-width="3"/><circle cx="1118" cy="840" r="4" fill="#FFB45C"/></g>
+        <path d="M1030 886V800A50 56 0 0 1 1130 800V886" fill="none" stroke="#1A0D08" stroke-width="9"/>
+        <path d="M718 560C760 610 1400 610 1442 560C1400 640 760 640 718 560Z" fill="url(#g-under)"/>
+        <path d="M718 560C760 610 1400 610 1442 560C1400 640 760 640 718 560Z" fill="url(#p-gill)" opacity=".55"/>
+        <path d="M718 560C716 360 880 252 1080 252C1280 252 1444 360 1442 560C1330 604 830 604 718 560Z" fill="url(#g-cap)"/>
+        <g fill="#F3DCC4" opacity=".82"><ellipse cx="900" cy="390" rx="40" ry="24"/><ellipse cx="1050" cy="320" rx="50" ry="26"/><ellipse cx="1210" cy="360" rx="34" ry="20"/><ellipse cx="1340" cy="460" rx="30" ry="22"/><ellipse cx="800" cy="500" rx="26" ry="18"/><ellipse cx="1120" cy="450" rx="28" ry="16"/><ellipse cx="980" cy="500" rx="20" ry="12"/></g>
+        <path d="M752 470C790 330 940 278 1080 276" stroke="#FFB48A" stroke-opacity=".35" stroke-width="6" fill="none"/>
+        <g class="minis">
+          <circle cx="842" cy="880" r="46" fill="#6FF2E6" opacity=".14"/><use href="#mini" x="820" y="850" width="44" height="55" style="--c:#4FE0D2"/>
+          <circle cx="1330" cy="884" r="56" fill="#FF6FD8" opacity=".14"/><use href="#mini" x="1300" y="840" width="60" height="75" style="--c:#FF5FC8"/>
+          <circle cx="1390" cy="900" r="30" fill="#FFB45C" opacity=".16"/><use href="#mini" x="1378" y="884" width="26" height="32" style="--c:#FF9A3C"/>
+          <circle cx="770" cy="900" r="28" fill="#B79BFF" opacity=".16"/><use href="#mini" x="758" y="885" width="24" height="30" style="--c:#A88BFF"/>
+        </g>
+        <g fill="#FFB45C" class="stones"><ellipse cx="1080" cy="905" rx="40" ry="7" opacity=".45"/><ellipse cx="1060" cy="930" rx="48" ry="8" opacity=".35"/><ellipse cx="1095" cy="960" rx="58" ry="10" opacity=".25"/><ellipse cx="1070" cy="995" rx="70" ry="12" opacity=".16"/></g>
+        <g id="flies"></g>
+      </svg>
+    </div>
     <div class="wrap tour-copy" id="tour-copy">
-      <p class="kicker">A walk-through in nine rooms</p>
+      <p class="kicker">A walk through the mushroom house</p>
       <h1>The Psilocybin Question</h1>
-      <p class="lede">The FDA is deciding whether to approve its first classic psychedelic. Walk through the case for yes, room by room, including the strongest case against it.</p>
+      <p class="lede">The FDA is deciding whether to approve its first classic psychedelic. Step inside and walk the case for yes, room by room, including the strongest case against it.</p>
       <p class="tour-meta"><span>About ten minutes</span><span>Best on a laptop</span><span>Nothing you click leaves your browser</span></p>
-      <p class="cue">Scroll to walk in <span aria-hidden="true">&darr;</span></p>
+      <p class="cue">Scroll to walk inside <span aria-hidden="true">&darr;</span></p>
     </div>
   </div>
 </section>
