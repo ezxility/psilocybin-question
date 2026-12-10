@@ -36,13 +36,13 @@
     </nav>
     <button class="plan-btn" id="plan-btn" aria-expanded="false" aria-controls="plan-pop">
       <svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 1h22v16H1zM9 1v7M1 8h12M13 8v9M17 1v7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      <span id="here" data-guard="skip">Floor plan</span>
+      <span id="here" data-guard="skip">Map</span>
     </button>
     <span class="now-src" id="now-src" aria-live="polite"></span>
   </div>
   <div class="plan-pop" id="plan-pop" hidden>
-    <div class="pop-head"><p class="fig-title">Floor plan</p><p class="small">Click a room to walk there.</p></div>
-    <svg id="plan-mini" class="model" data-guard="skip" role="group" aria-label="Floor plan of the nine rooms"></svg>
+    <div class="pop-head"><p class="fig-title">Map of the maze</p><p class="small">The arrow is you. Click a room to walk there.</p></div>
+    <svg id="plan-mini" data-guard="skip" role="group" aria-label="Map of the nine rooms and the path through them"></svg>
   </div>
 </header>
 
@@ -94,9 +94,9 @@
       </svg>
     </div>
     <div class="wrap tour-copy" id="tour-copy">
-      <p class="kicker">A walk through the mushroom house</p>
+      <p class="kicker">A walk through the mushroom maze</p>
       <h1>The Psilocybin Question</h1>
-      <p class="lede">The FDA is deciding whether to approve its first classic psychedelic. Step inside and walk the case for yes, room by room, including the strongest case against it.</p>
+      <p class="lede">The FDA is deciding whether to approve its first classic psychedelic. Step inside and follow the glowing trail through the case for yes, room by room, including the strongest case against it.</p>
       <p class="tour-meta"><span>About ten minutes</span><span>Best on a laptop</span><span>Nothing you click leaves your browser</span></p>
       <p class="cue">Scroll to walk inside <span aria-hidden="true">&darr;</span></p>
     </div>
@@ -236,17 +236,20 @@
       <figure class="fig-col">
         <div class="panel" id="win">
           <div class="win-head">
-            <p class="fig-title">Try it: rewire while it’s open</p>
-            <span class="win-state" id="win-state">Closed</span>
+            <p class="fig-title">Try it: rewire a brain while the window’s open</p>
+            <span class="win-state" id="win-state">Locked</span>
           </div>
           <div class="wframe">
-            <svg id="net" viewBox="0 0 600 400" role="group" aria-label="Brain network seen through a window. Open the window, then select two neurons to connect them, or select a line to remove it."></svg>
-            <div class="sash" aria-hidden="true"></div>
+            <svg id="net" viewBox="0 0 600 420" role="group" aria-label="A brain with neurons, seen through a window. Use the master key to open the window, then drag between two neurons (or select one, then another) to connect them, or select an old connection to cut it."></svg>
+            <div class="sash" aria-hidden="true"><span class="lock">Adult brain · locked</span></div>
           </div>
-          <div class="timer" aria-hidden="true"><i id="timer"></i></div>
-          <p class="hint" id="win-msg" aria-live="polite">Closed: connections are hard to change. Open the window, then click two neurons to connect them or click a line to remove it.</p>
+          <div class="win-foot">
+            <div class="timer" aria-hidden="true"><i id="timer"></i></div>
+            <span class="win-tally" id="win-tally" data-guard="skip">Built 0 · Cut 0</span>
+          </div>
+          <p class="hint" id="win-msg" aria-live="polite">Locked: as we get older, these windows get hard to reopen. Use the master key, then drag from one neuron to another to grow a connection, or click an old one to cut it.</p>
           <div class="btns">
-            <button class="btn" id="win-open">Open the window</button>
+            <button class="btn" id="win-open">Use the master key</button>
             <button class="btn ghost-btn" id="win-close" disabled>Close it now</button>
           </div>
         </div>

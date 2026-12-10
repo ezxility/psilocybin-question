@@ -77,52 +77,137 @@
     $('#g-skip').addEventListener('click', () => reveal(false));
   }
 
-  /* ---------- 4. open the window ---------- */
+  /* ---------- 4. the window: rewire a brain while it's open ---------- */
   {
-    const svg = $('#net'), box = $('#win'), msg = $('#win-msg'), state = $('#win-state'), timerBar = $('#timer');
+    const svg = $('#net'), box = $('#win'), msg = $('#win-msg'), state = $('#win-state'), timerBar = $('#timer'), tally = $('#win-tally');
     const btnOpen = $('#win-open'), btnClose = $('#win-close');
-    const nodes = [[80, 90], [210, 58], [350, 84], [505, 66], [128, 232], [276, 202], [424, 224], [540, 252], [206, 340], [384, 342]];
-    const start = [[0, 1], [1, 2], [2, 3], [4, 5], [6, 7], [8, 9]];
-    const DUR = 12000;
+    // a side view of a brain (front on the left), in a 600 x 420 box
+    const CEREBRUM = 'M120 250C78 215 70 140 120 95C170 48 260 30 340 38C430 46 510 90 528 160C540 205 525 250 490 268C465 280 430 282 405 280C380 300 340 318 300 318C250 318 200 305 180 282C170 268 160 262 150 262C138 262 128 258 120 250Z';
+    const STEM = 'M358 296C366 330 370 362 364 404L398 404C394 366 398 330 408 296Z';
+    const CEREBELLUM = 'M392 290C420 270 488 270 502 300C514 328 478 352 440 350C402 348 382 318 392 290Z';
+    const nodes = [[152, 132], [228, 92], [318, 80], [408, 96], [478, 160], [134, 212], [214, 172], [300, 140], [390, 168], [470, 222], [250, 252], [338, 206], [410, 236], [222, 272]];
+    const start = [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [6, 7], [8, 9], [10, 11], [11, 12], [13, 10]];
+    const DUR = 15000;
+    let sd = 7;
+    const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    // folds: short wandering curves clipped to the brain
+    let folds = '';
+    for (let k = 0; k < 90; k++) {
+      let x = 80 + r() * 460, y = 36 + r() * 285, a = r() * Math.PI * 2, d = `M${x.toFixed(0)} ${y.toFixed(0)}`;
+      for (let j = 0; j < 5; j++) {
+        a += (r() - .5) * 2.4;
+        const cx = x + Math.cos(a) * 12, cy = y + Math.sin(a) * 12;
+        a += (r() - .5) * 2.2;
+        x = cx + Math.cos(a) * 12; y = cy + Math.sin(a) * 12;
+        d += `Q${cx.toFixed(0)} ${cy.toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}`;
+      }
+      folds += `<path d="${d}"/><path class="hl" transform="translate(1.2 -1.6)" d="${d}"/>`;
+    }
+    const folia = Array.from({ length: 8 }, (_, k) => `<path d="M380 ${284 + k * 9}Q440 ${266 + k * 11} 512 ${292 + k * 8}"/>`).join('');
+    const dend = nodes.map(([x, y], i) => {
+      sd = 31 + i * 17; let s = '';
+      for (let k = 0; k < 5; k++) {
+        const a = k / 5 * Math.PI * 2 + r() * .9, L = 16 + r() * 12;
+        const mx = x + Math.cos(a) * L * .55, my = y + Math.sin(a) * L * .55, ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L;
+        const b = a + (r() > .5 ? .7 : -.7);
+        s += `M${x} ${y}L${ex.toFixed(1)} ${ey.toFixed(1)}M${mx.toFixed(1)} ${my.toFixed(1)}L${(mx + Math.cos(b) * L * .45).toFixed(1)} ${(my + Math.sin(b) * L * .45).toFixed(1)}`;
+      }
+      return s;
+    });
+    svg.innerHTML = `<defs>
+        <clipPath id="brain-clip"><path d="${CEREBRUM}"/></clipPath>
+        <radialGradient id="brain-glow" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#B79BFF" stop-opacity=".55"/><stop offset=".55" stop-color="#FF6FD8" stop-opacity=".22"/><stop offset="1" stop-color="#FF8A2E" stop-opacity=".08"/></radialGradient>
+        <radialGradient id="soma-glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#C9B2FF" stop-opacity=".65"/><stop offset="1" stop-color="#B79BFF" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g class="brain" aria-hidden="true">
+        <path class="b-stem" d="${STEM}"/>
+        <path class="b-cb" d="${CEREBELLUM}"/><g class="b-folia" clip-path="url(#cb-clip)">${folia}</g>
+        <clipPath id="cb-clip"><path d="${CEREBELLUM}"/></clipPath>
+        <path class="b-body" d="${CEREBRUM}"/>
+        <path class="b-glow" d="${CEREBRUM}" fill="url(#brain-glow)"/>
+        <g class="b-folds" clip-path="url(#brain-clip)">${folds}</g>
+        <path class="b-sulc" d="M165 262C220 236 290 228 360 214C380 210 396 200 408 192M318 40C300 85 330 115 310 150C296 178 316 200 300 226"/>
+        <path class="b-edge" d="${CEREBRUM}"/>
+      </g>
+      <g id="net-e"></g><g id="net-p" aria-hidden="true"></g>
+      <line id="net-drag" x1="0" y1="0" x2="0" y2="0" aria-hidden="true"/>
+      <g id="net-n">${nodes.map(([x, y], i) => `<g class="n" data-n="${i}" tabindex="0" role="button" aria-label="Neuron ${i + 1}"><circle class="halo" cx="${x}" cy="${y}" r="26" fill="url(#soma-glow)"/><path class="dd" d="${dend[i]}"/><circle class="soma" cx="${x}" cy="${y}" r="9"/><circle class="nuc" cx="${x}" cy="${y}" r="3.4"/><circle class="tap" cx="${x}" cy="${y}" r="24"/></g>`).join('')}</g>`;
+    const eG = $('#net-e', svg), pG = $('#net-p', svg), dragLine = $('#net-drag', svg);
     let edges, phase, sel, t0, raf, added, removed;
     const key = (a, b) => a < b ? a + '-' + b : b + '-' + a;
-    const reset = () => {
-      edges = start.map(([a, b]) => ({ a, b, k: 'old' }));
-      phase = 'closed'; sel = null; added = 0; removed = 0;
-      box.className = 'panel'; state.textContent = 'Closed';
-      timerBar.style.width = '0';
-      btnOpen.textContent = 'Open the window'; btnClose.disabled = true;
-      draw();
+    // each connection bends a little, like an axon, not a ruler line
+    const curve = (a, b) => {
+      const [x1, y1] = nodes[a], [x2, y2] = nodes[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
+      const s = ((a * 7 + b * 3) % 2 ? 1 : -1) * .18;
+      return [x1, y1, mx - dy * s, my + dx * s, x2, y2];
     };
+    const qd = c => `M${c[0]} ${c[1]}Q${c[2].toFixed(1)} ${c[3].toFixed(1)} ${c[4]} ${c[5]}`;
+    const setTally = () => { tally.textContent = `Built ${added} · Cut ${removed}`; };
     const draw = () => {
-      const lines = edges.map((e, i) => {
-        const [x1, y1] = nodes[e.a], [x2, y2] = nodes[e.b];
-        return `<line class="e ${e.k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` +
-          (e.k !== 'gone' ? `<line class="hit" data-e="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>Connection</title></line>` : '');
+      eG.innerHTML = edges.map((e, i) => {
+        const d = qd(curve(e.a, e.b));
+        return `<path class="e ${e.k}" d="${d}"/>` + (e.k !== 'gone' ? `<path class="hit" data-e="${i}" d="${d}"><title>Connection: click to cut it</title></path>` : '');
       }).join('');
-      const dots = nodes.map(([x, y], i) => `<g class="n${sel === i ? ' sel' : ''}" data-n="${i}" tabindex="0" role="button" aria-label="Neuron ${i + 1}"><circle cx="${x}" cy="${y}" r="16"/></g>`).join('');
-      svg.innerHTML = lines + dots;
+      $$('.n', svg).forEach((g, i) => g.classList.toggle('sel', sel === i));
+      pG.innerHTML = edges.map((e, i) => e.k === 'gone' ? '' : `<circle class="pz ${e.k}" r="${e.k === 'old' ? 2.6 : 3.6}" data-e="${i}"/>`).join('');
+      setTally();
     };
     const say = t => { msg.textContent = t; };
-    const pickNode = i => {
-      if (phase !== 'open') { say(phase === 'done' ? 'The window closed. What you built stayed. Hit "Try again" to reset.' : 'Closed: connections are hard to change. Open the window first.'); return; }
-      if (sel === null) { sel = i; draw(); say('Now pick a second neuron to connect.'); focusNode(i); return; }
-      if (sel === i) { sel = null; draw(); focusNode(i); return; }
-      const k = key(sel, i), ex = edges.find(e => key(e.a, e.b) === k);
-      if (ex && ex.k !== 'gone') say('Those two are already connected.');
-      else if (ex) { ex.k = 'new'; added++; say('Rebuilt a connection.'); }
-      else { edges.push({ a: sel, b: i, k: 'new' }); added++; say(`New connection built. ${added} so far.`); }
-      sel = null; draw(); focusNode(i);
+    const focusNode = i => { const g = svg.querySelector(`.n[data-n="${i}"]`); if (g) g.focus({ preventScroll: true }); };
+    const connect = (a, b) => {
+      const k = key(a, b), ex = edges.find(e => key(e.a, e.b) === k);
+      if (ex && ex.k !== 'gone') say('Those two are already wired together.');
+      else if (ex) { ex.k = 'new'; added++; say('Rebuilt a connection you cut.'); }
+      else { edges.push({ a, b, k: 'new', t: performance.now() }); added++; say(`New connection grown. ${added} so far.`); }
     };
-    const focusNode = i => { const g = svg.querySelector(`[data-n="${i}"]`); if (g) g.focus(); };
+    const pickNode = i => {
+      if (phase !== 'open') { say(phase === 'done' ? 'The window closed. What you built stayed. Hit "Try again" to reset.' : 'Locked: as we get older, these windows get hard to reopen. Use the master key first.'); return; }
+      if (sel === null) { sel = i; draw(); say('Now pick a second neuron, or drag from one neuron to another.'); focusNode(i); return; }
+      if (sel === i) { sel = null; draw(); focusNode(i); return; }
+      connect(sel, i); sel = null; draw(); focusNode(i);
+    };
     const pickEdge = i => {
       if (phase !== 'open') return;
       const e = edges[i];
-      if (e.k === 'old') { e.k = 'gone'; removed++; say('Connection removed.'); }
+      if (e.k === 'old') { e.k = 'gone'; removed++; say('Cut. That old connection is gone.'); }
       else if (e.k === 'new') { edges.splice(i, 1); added--; say('Undid that one.'); }
       draw();
     };
+    // drag from one neuron to another to grow a connection (a plain click still works)
+    const toSvg = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+    const nearest = p => { let best = -1, bd = 30; nodes.forEach(([x, y], i) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = i; } }); return best; };
+    let drag = null, skipClick = false;
+    svg.addEventListener('pointerdown', ev => {
+      const n = ev.target.closest('.n');
+      if (!n || phase !== 'open') return;
+      drag = { from: +n.dataset.n, moved: false, id: ev.pointerId };
+    });
+    svg.addEventListener('pointermove', ev => {
+      if (!drag) return;
+      const p = toSvg(ev), [x, y] = nodes[drag.from];
+      if (!drag.moved && Math.hypot(p.x - x, p.y - y) < 14) return;
+      if (!drag.moved) { drag.moved = true; try { svg.setPointerCapture(drag.id); } catch (e) {} }
+      dragLine.setAttribute('x1', x); dragLine.setAttribute('y1', y);
+      dragLine.setAttribute('x2', p.x.toFixed(1)); dragLine.setAttribute('y2', p.y.toFixed(1));
+      svg.classList.add('dragging');
+      const t = nearest(p);
+      $$('.n', svg).forEach((g, i) => g.classList.toggle('target', i === t && i !== drag.from));
+    });
+    const endDrag = ev => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      svg.classList.remove('dragging');
+      $$('.n.target', svg).forEach(g => g.classList.remove('target'));
+      if (!d.moved) return; // a click: handled by the click event
+      skipClick = true; setTimeout(() => { skipClick = false; }, 0);
+      const t = nearest(toSvg(ev));
+      if (t >= 0 && t !== d.from) { sel = null; connect(d.from, t); draw(); }
+      else say('Let go on another neuron to connect them.');
+    };
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', () => { drag = null; svg.classList.remove('dragging'); });
     svg.addEventListener('click', ev => {
+      if (skipClick) return;
       const n = ev.target.closest('.n'); if (n) return pickNode(+n.dataset.n);
       const h = ev.target.closest('.hit'); if (h) pickEdge(+h.dataset.e);
     });
@@ -130,16 +215,42 @@
       const n = ev.target.closest('.n');
       if (n && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); pickNode(+n.dataset.n); }
     });
+    // signals travel down every live connection; only animates while the panel is on screen
+    let visible = false, praf = 0;
+    const pulse = now => {
+      praf = 0;
+      if (!visible || reduce) return;
+      const speed = phase === 'open' ? 1 / 900 : phase === 'done' ? 1 / 1300 : 1 / 2600;
+      $$('.pz', pG).forEach(c => {
+        const i = +c.dataset.e, e = edges[i]; if (!e) return;
+        const q = curve(e.a, e.b), dir = (e.a + e.b) % 2 ? 1 : -1;
+        let t = ((now * speed + i * .37) % 1); if (dir < 0) t = 1 - t;
+        const u = 1 - t, x = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4], y = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
+        c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        c.style.opacity = Math.sin(Math.PI * t).toFixed(2);
+      });
+      praf = requestAnimationFrame(pulse);
+    };
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !praf) praf = requestAnimationFrame(pulse); }).observe(svg);
+    const reset = () => {
+      edges = start.map(([a, b]) => ({ a, b, k: 'old' }));
+      phase = 'closed'; sel = null; added = 0; removed = 0;
+      box.className = 'panel'; state.textContent = 'Locked';
+      timerBar.style.width = '0'; svg.style.setProperty('--p', 0);
+      btnOpen.textContent = 'Use the master key'; btnOpen.disabled = false; btnClose.disabled = true;
+      draw();
+    };
     const tick = () => {
       const p = Math.min(1, (performance.now() - t0) / DUR);
       timerBar.style.width = ((1 - p) * 100) + '%';
+      svg.style.setProperty('--p', (1 - p * p).toFixed(3));
       if (p >= 1) close(); else raf = requestAnimationFrame(tick);
     };
     const open = () => {
       if (phase === 'done') { reset(); return; }
-      phase = 'open'; box.className = 'panel open'; state.textContent = 'Open';
+      phase = 'open'; box.className = 'panel open'; state.textContent = 'Window open';
       btnOpen.disabled = true; btnClose.disabled = false;
-      say('Open. Click two neurons to connect them, or click a grey line to remove it.');
+      say('Open. Drag from one neuron to another to grow a connection, or click an old grey one to cut it.');
       t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
       draw();
     };
@@ -147,7 +258,7 @@
       cancelAnimationFrame(raf);
       phase = 'done'; sel = null; box.className = 'panel done'; state.textContent = 'Closed again';
       edges.forEach(e => { if (e.k === 'new') e.k = 'kept'; });
-      timerBar.style.width = '0';
+      timerBar.style.width = '0'; svg.style.setProperty('--p', 0);
       btnOpen.disabled = false; btnOpen.textContent = 'Try again'; btnClose.disabled = true;
       draw();
       say(added || removed
@@ -292,140 +403,12 @@
   }
 
   /* =====================================================================
-     THE HOUSE TOUR
-     A model house (drawn in 3D with plain SVG polygons) turns into a floor
-     plan as you scroll, then every chapter is a room with walls and a door,
-     and a "you are here" dot walks the route.
+     THE MUSHROOM HOUSE
+     Outside at night, you walk up to the round door. Inside, it's first person:
+     nine rooms laid out like a maze, and the path turns left and right through
+     glowing archways, one room per step of the argument.
      ===================================================================== */
-
-  /* ---------- the plan: rooms, walls, furniture (plan units) ---------- */
-  const PLAN = (() => {
-    const rooms = [
-      { id: 'top', name: 'Front door', r: [0, 600, 300, 900] },
-      { id: 'problem', name: 'Waiting room', r: [300, 600, 700, 900] },
-      { id: 'evidence', name: 'The lab', r: [700, 600, 1200, 900] },
-      { id: 'window', name: 'The window', r: [750, 280, 1200, 600] },
-      { id: 'catch', name: 'The dark room', r: [450, 280, 750, 600], dark: true },
-      { id: 'answer', name: 'Living room', r: [0, 280, 450, 600] },
-      { id: 'guidance', name: 'Treatment room', r: [0, 0, 520, 280] },
-      { id: 'why-now', name: 'The hallway', r: [520, 0, 900, 280] },
-      { id: 'take', name: 'The way out', r: [900, 0, 1200, 280] }
-    ];
-    // [orientation, line, from, to, openings [start, end, 'door' | 'win']]
-    const walls = [
-      ['h', 0, -6, 1206, [[120, 320, 'win'], [980, 1120, 'win']]],
-      ['h', 280, 0, 1200, [[180, 260, 'door']]],
-      ['h', 600, 0, 1200, [[950, 1030, 'door']]],
-      ['h', 900, -6, 1206, [[110, 190, 'door'], [420, 580, 'win'], [850, 1050, 'win']]],
-      ['v', 0, 0, 900, [[360, 520, 'win']]],
-      ['v', 1200, 0, 900, [[100, 180, 'door'], [330, 420, 'win'], [470, 560, 'win']]],
-      ['v', 520, 0, 280, [[100, 180, 'door']]],
-      ['v', 900, 0, 280, [[100, 180, 'door']]],
-      ['v', 450, 280, 600, [[400, 480, 'door']]],
-      ['v', 750, 280, 600, [[400, 480, 'door']]],
-      ['v', 300, 600, 900, [[700, 780, 'door']]],
-      ['v', 700, 600, 900, [[700, 780, 'door']]]
-    ];
-    const WH = 70, T = 12, boxes = [], doors = [];
-    const box = (x, y, w, d, z0, z1, k) => boxes.push({ x, y, w, d, z0, z1, k });
-    const run = (o, c, a, b, z0, z1, k) => { // split long walls so they sort well
-      const n = Math.max(1, Math.ceil((b - a) / 110)), L = (b - a) / n;
-      for (let i = 0; i < n; i++) { const s = a + i * L; o === 'h' ? box(s, c - T / 2, L, T, z0, z1, k) : box(c - T / 2, s, T, L, z0, z1, k); }
-    };
-    walls.forEach(([o, c, a, b, ops]) => {
-      let cur = a;
-      ops.slice().sort((p, q) => p[0] - q[0]).forEach(([s, e, t]) => {
-        if (s > cur) run(o, c, cur, s, 0, WH, 'wall');
-        if (t === 'win') {
-          run(o, c, s, e, 0, WH * .32, 'wall');
-          run(o, c, s, e, WH * .84, WH, 'head');
-          o === 'h' ? box(s, c - 1.5, e - s, 3, WH * .32, WH * .84, 'glass') : box(c - 1.5, s, 3, e - s, WH * .32, WH * .84, 'glass');
-        } else doors.push({ o, c, s, e });
-        cur = e;
-      });
-      if (b > cur) run(o, c, cur, b, 0, WH, 'wall');
-    });
-    [
-      [30, 630, 140, 40, 26],
-      [330, 625, 50, 50, 26], [400, 625, 50, 50, 26], [470, 625, 50, 50, 26], [540, 625, 50, 50, 26], [620, 625, 50, 50, 20],
-      [340, 820, 50, 50, 26], [410, 820, 50, 50, 26], [480, 820, 50, 50, 26], [550, 820, 50, 50, 26],
-      [730, 640, 200, 50, 38], [730, 800, 200, 50, 38], [1070, 660, 100, 140, 38],
-      [1060, 320, 110, 60, 34], [1092, 392, 40, 36, 22], [790, 320, 34, 34, 46],
-      [480, 296, 240, 30, 64], [560, 480, 80, 60, 28],
-      [60, 320, 240, 60, 30], [330, 480, 60, 60, 30], [120, 490, 130, 46, 18],
-      [40, 50, 200, 72, 30], [270, 60, 60, 60, 30], [380, 190, 110, 50, 34], [360, 40, 22, 22, 60],
-      [600, 230, 160, 30, 24], [950, 230, 150, 30, 24]
-    ].forEach(([x, y, w, d, h]) => box(x, y, w, d, 0, h, 'furn'));
-    const rugs = [[170, 505, 58], [250, 505, 58]];
-    const route = [[150, 960], [150, 740], [990, 740], [990, 440], [220, 440], [220, 140], [1270, 140]];
-    return { rooms, boxes, doors, rugs, route, WH };
-  })();
-
-  /* ---------- renderer: plan units to screen ---------- */
   const DEG = Math.PI / 180;
-  const makeCam = (c, W, H) => {
-    const ct = Math.cos(c.th * DEG), st = Math.sin(c.th * DEG), cp = Math.cos(c.ph * DEG), sp = Math.sin(c.ph * DEG);
-    const cx = W * c.ox, cy = H * c.oy;
-    return {
-      ct, st, cp, sp,
-      p: (x, y, z = 0) => { const dx = x - c.fx, dy = y - c.fy, rx = dx * ct - dy * st, ry = dx * st + dy * ct; return [cx + c.s * rx, cy + c.s * (ry * cp - z * sp)]; },
-      depth: (x, y, z) => { const dx = x - c.fx, dy = y - c.fy; return (dx * st + dy * ct) * sp + z * cp; }
-    };
-  };
-  const pts = a => a.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
-  const poly = (a, cls) => `<polygon class="${cls}" points="${pts(a)}"/>`;
-  const SIDE = { wall: ['wa', 'wb'], head: ['wa', 'wb'], furn: ['fa', 'fb'], glass: ['gl', 'gl'] };
-  const TOP = { wall: 'wt', head: 'wt', furn: 'ft', glass: 'gl' };
-
-  function renderHouse(svg, cam, W, H, o = {}) {
-    const C = makeCam(cam, W, H), P = C.p;
-    let s = '';
-    PLAN.rooms.forEach(r => {
-      const [x0, y0, x1, y1] = r.r;
-      s += `<g class="rm${o.active === r.id ? ' on' : ''}" data-id="${r.id}"${o.hit ? ` tabindex="0" role="link" aria-label="Walk to ${r.name}"` : ''}>${poly([P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], 'fl' + (r.dark ? ' dk' : ''))}</g>`;
-    });
-    PLAN.rugs.forEach(([x, y, r]) => { s += poly(Array.from({ length: 28 }, (_, i) => P(x + r * Math.cos(i / 28 * 2 * Math.PI), y + r * Math.sin(i / 28 * 2 * Math.PI))), 'rug'); });
-    PLAN.doors.forEach(({ o: or, c, s: a, e }) => {
-      const R = e - a, arc = Array.from({ length: 9 }, (_, i) => { const t = i / 8 * Math.PI / 2; return or === 'h' ? P(a + R * Math.cos(t), c + (c === 900 ? -1 : 1) * R * Math.sin(t)) : P(c + (c === 1200 ? -1 : 1) * R * Math.sin(t), a + R * Math.cos(t)); });
-      s += `<polyline class="arc" points="${pts(arc)}"/>`;
-    });
-    if (o.route !== undefined && o.route > 0) s += `<polyline class="route" opacity="${o.route.toFixed(2)}" points="${pts(PLAN.route.map(([x, y]) => P(x, y, 1)))}"/>`;
-    const solid = C.sp > .01;
-    PLAN.boxes
-      .map(b => [b, C.depth(b.x + b.w / 2, b.y + b.d / 2, (b.z0 + b.z1) / 2)])
-      .sort((a, b) => a[1] - b[1])
-      .forEach(([b]) => {
-        const c4 = [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.d], [b.x, b.y + b.d]];
-        const top = c4.map(([x, y]) => P(x, y, b.z1));
-        if (solid) {
-          const bot = c4.map(([x, y]) => P(x, y, b.z0));
-          [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([nx, ny], f) => {
-            if (nx * C.st + ny * C.ct <= .001) return;
-            const g = (f + 1) % 4;
-            s += poly([bot[f], bot[g], top[g], top[f]], SIDE[b.k][ny ? 0 : 1]);
-          });
-        }
-        s += poly(top, TOP[b.k]);
-      });
-    if (o.labels > 0) {
-      s += `<g opacity="${o.labels.toFixed(2)}">`;
-      PLAN.rooms.forEach((r, i) => {
-        const [x0, y0, x1, y1] = r.r, [x, y] = P((x0 + x1) / 2, (y0 + y1) / 2);
-        const dk = r.dark ? ' dk' : '';
-        s += `<text class="lbn${dk}" x="${x.toFixed(1)}" y="${(y - 12).toFixed(1)}" text-anchor="middle">${String(i + 1).padStart(2, '0')}</text><text class="lbl${dk}" x="${x.toFixed(1)}" y="${(y + 8).toFixed(1)}" text-anchor="middle">${r.name}</text>`;
-      });
-      s += '</g>';
-    }
-    if (o.here) {
-      const r = PLAN.rooms.find(q => q.id === o.here);
-      if (r) { const [x0, y0, x1, y1] = r.r, [x, y] = P((x0 + x1) / 2, (y0 + y1) / 2 + 40); s += `<g class="start"><circle class="p" cx="${x}" cy="${y}" r="14"/><circle class="d" cx="${x}" cy="${y}" r="8"/></g>`; }
-    }
-    if (o.start > 0) {
-      const [x, y] = P(150, 900, 0);
-      s += `<g class="start" opacity="${o.start.toFixed(2)}"><circle class="p" cx="${x}" cy="${y}" r="16"/><circle class="d" cx="${x}" cy="${y}" r="9"/><text x="${x + 22}" y="${y + 36}">Start here</text></g>`;
-    }
-    svg.innerHTML = s;
-  }
 
   /* ---------- outside: the mushroom house at night ---------- */
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -467,55 +450,149 @@
     copy.style.transform = `translateY(${(-p * 220).toFixed(1)}px)`;
   };
 
-  /* ---------- inside: first-person rooms ---------- */
+  /* ---------- inside: a maze of first-person rooms ---------- */
   const rooms = $$('main > .room');
-  const H3 = 860, D3 = 1700, EYE = 110;
+  const H3 = 860, D3 = 1700, EYE = 110, ZD = .62 * D3;
   const R3 = [
     { sign: 'Front door', wall: ['#2C170F', '#140907'], g1: 'rgba(255,140,50,.42)', g2: 'rgba(255,90,40,.22)', light: '#FF9A3C', gill: 'rgba(255,165,90,.26)', pool: 'rgba(255,130,50,.26)', shrooms: ['#E2552B', '#FF8A3D', '#C9412A'], spores: ['#FFB45C', '#FF7A3C', '#FFD27A'], n: 18 },
-    { sign: 'Waiting room', wall: ['#28140E', '#120807'], g1: 'rgba(255,150,70,.3)', g2: 'rgba(200,80,60,.2)', light: '#FFA552', gill: 'rgba(255,160,90,.2)', pool: 'rgba(255,140,60,.2)', shrooms: ['#D9682E', '#B8402A'], spores: ['#FFB45C', '#FF8A5C'], n: 14, extra: 'pills' },
-    { sign: 'The lab', wall: ['#0E1F22', '#061012'], g1: 'rgba(70,235,220,.3)', g2: 'rgba(255,140,60,.2)', light: '#6FF2E6', gill: 'rgba(100,240,230,.18)', pool: 'rgba(70,220,210,.2)', shrooms: ['#3FD6C8', '#FF8A3D', '#2FB8AA'], spores: ['#6FF2E6', '#FFB45C'], n: 18, extra: 'tubes' },
+    { sign: 'Waiting room', wall: ['#28140E', '#120807'], g1: 'rgba(255,150,70,.3)', g2: 'rgba(200,80,60,.2)', light: '#FFA552', gill: 'rgba(255,160,90,.2)', pool: 'rgba(255,140,60,.2)', shrooms: ['#D9682E', '#B8402A'], spores: ['#FFB45C', '#FF8A5C'], n: 14, extra: 'pills', fake: true },
+    { sign: 'The lab', wall: ['#0E1F22', '#061012'], g1: 'rgba(70,235,220,.3)', g2: 'rgba(255,140,60,.2)', light: '#6FF2E6', gill: 'rgba(100,240,230,.18)', pool: 'rgba(70,220,210,.2)', shrooms: ['#3FD6C8', '#FF8A3D', '#2FB8AA'], spores: ['#6FF2E6', '#FFB45C'], n: 18, extra: 'tubes', fake: true },
     { sign: 'The window', wall: ['#1E1230', '#0C0716'], g1: 'rgba(170,120,255,.34)', g2: 'rgba(255,110,200,.22)', light: '#B79BFF', gill: 'rgba(195,155,255,.22)', pool: 'rgba(160,120,255,.22)', shrooms: ['#9C6BFF', '#FF6FD8', '#7A5CFF'], spores: ['#C9B2FF', '#FF6FD8', '#6FF2E6'], n: 22, extra: 'ports' },
     { sign: 'The dark room', wall: ['#0C0706', '#040202'], g1: 'rgba(255,110,40,.14)', g2: 'rgba(140,30,10,.12)', light: '#FF7A2A', gill: 'rgba(255,120,60,.07)', pool: 'rgba(255,100,40,.14)', shrooms: ['#6A2416'], spores: ['#FF5A2A'], n: 7, flicker: 'hard', extra: 'bulb' },
-    { sign: 'Living room', wall: ['#2C0F24', '#140611'], g1: 'rgba(255,80,200,.34)', g2: 'rgba(255,150,60,.28)', light: '#FF6FD8', gill: 'rgba(255,130,225,.24)', pool: 'rgba(255,90,200,.22)', shrooms: ['#FF4FB8', '#FF8A3D', '#B06BFF', '#4FE0D2'], spores: ['#FF6FD8', '#FFB45C', '#6FF2E6', '#C9B2FF'], n: 28, extra: 'mandala', shift: true },
+    { sign: 'Living room', wall: ['#2C0F24', '#140611'], g1: 'rgba(255,80,200,.34)', g2: 'rgba(255,150,60,.28)', light: '#FF6FD8', gill: 'rgba(255,130,225,.24)', pool: 'rgba(255,90,200,.22)', shrooms: ['#FF4FB8', '#FF8A3D', '#B06BFF', '#4FE0D2'], spores: ['#FF6FD8', '#FFB45C', '#6FF2E6', '#C9B2FF'], n: 28, extra: 'mandala', shift: true, fake: true },
     { sign: 'Treatment room', wall: ['#2E2013', '#161009'], g1: 'rgba(255,205,130,.34)', g2: 'rgba(255,175,95,.2)', light: '#FFD08A', gill: 'rgba(255,215,160,.15)', pool: 'rgba(255,200,120,.24)', shrooms: ['#E8A85C', '#D99550'], spores: ['#FFE0A8'], n: 9, flicker: 'none' },
     { sign: 'The hallway', W: 1000, wall: ['#22150F', '#100907'], g1: 'rgba(255,150,70,.26)', g2: 'rgba(255,100,160,.16)', light: '#FFA552', gill: 'rgba(255,160,90,.18)', pool: 'rgba(255,140,60,.18)', shrooms: ['#FF8A3D'], spores: ['#FFB45C', '#FF6FD8'], n: 12, extra: 'frames' },
     { sign: 'The way out', wall: ['#241911', '#110B07'], g1: 'rgba(255,230,190,.32)', g2: 'rgba(150,200,255,.22)', light: '#FFE7C2', gill: 'rgba(255,230,200,.16)', pool: 'rgba(255,230,190,.22)', shrooms: ['#E8B87C', '#9FC6FF'], spores: ['#FFF1D6', '#BFD8FF'], n: 12, extra: 'daylight', flicker: 'none' }
   ];
+
+  /* the maze: each room's way out goes left (L), right (R) or straight on (S) */
+  const EXITS = 'RLLRRLSLS';
+  const toW = (L, x, z) => [L.ox + x * L.c + z * L.s, L.oz - x * L.s + z * L.c];
+  const LAY = [];
+  {
+    let ox = 0, oz = 0, ps = 0;
+    R3.forEach((r, i) => {
+      const L = { ox, oz, ps, W: r.W || 1500, e: EXITS[i], c: Math.cos(ps * DEG), s: Math.sin(ps * DEG) };
+      LAY.push(L);
+      [ox, oz] = toW(L, L.e === 'S' ? 0 : (L.e === 'L' ? -1 : 1) * L.W / 2, L.e === 'S' ? -D3 : -ZD);
+      ps += L.e === 'L' ? 90 : L.e === 'R' ? -90 : 0;
+    });
+  }
+  // the walking line through each room (a cubic curve in the room's own coordinates)
+  const ctrl = L => {
+    if (L.e === 'S') return [[0, 0], [0, -D3 / 3], [0, -2 * D3 / 3], [0, -D3]];
+    const sx = L.e === 'L' ? -1 : 1;
+    return [[0, 0], [0, -ZD * .7], [sx * L.W / 2 * .45, -ZD], [sx * L.W / 2, -ZD]];
+  };
+  const bez = (q, t, j) => { const u = 1 - t; return u * u * u * q[0][j] + 3 * u * u * t * q[1][j] + 3 * u * t * t * q[2][j] + t * t * t * q[3][j]; };
+  const PX = [], PZ = [], PL = [], RS = [];
+  {
+    let len = 0;
+    LAY.forEach((L, i) => {
+      const q = ctrl(L);
+      RS.push(len);
+      for (let k = i ? 1 : 0; k <= 40; k++) {
+        const [x, z] = toW(L, bez(q, k / 40, 0), bez(q, k / 40, 1));
+        if (PX.length) len += Math.hypot(x - PX[PX.length - 1], z - PZ[PZ.length - 1]);
+        PX.push(x); PZ.push(z); PL.push(len);
+      }
+    });
+    RS.push(len);
+  }
+  const TOTAL = RS[RS.length - 1];
+  const at = s => {
+    const n = PX.length - 1;
+    if (s <= 0) return [PX[0], PZ[0]];
+    if (s >= TOTAL) { const dx = PX[n] - PX[n - 1], dz = PZ[n] - PZ[n - 1], m = Math.hypot(dx, dz), e = s - TOTAL; return [PX[n] + dx / m * e, PZ[n] + dz / m * e]; }
+    let lo = 0, hi = n;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (PL[mid] <= s) lo = mid; else hi = mid; }
+    const f = (s - PL[lo]) / (PL[hi] - PL[lo] || 1);
+    return [PX[lo] + (PX[hi] - PX[lo]) * f, PZ[lo] + (PZ[hi] - PZ[lo]) * f];
+  };
+  // face where the path is about to go, so the camera starts turning before the corner
+  const headAt = s => { const [x0, z0] = at(s), [x1, z1] = at(s + 380); return Math.atan2(-(x1 - x0), -(z1 - z0)) / DEG; };
+
   // Faces are built at K of their size and scaled up in 3D: they are soft gradients, so a third of the
-  // pixels looks the same but costs a ninth of the GPU tile memory (the cause of the scroll glitches).
+  // pixels looks the same but costs a ninth of the GPU tile memory (the cause of the old scroll glitches).
   const K = .34;
   const face = (cls, w, h, tf, inner = '', st = '') => `<div class="f ${cls}" style="width:${(w * K).toFixed(1)}px;height:${(h * K).toFixed(1)}px;margin:${(-h * K / 2).toFixed(1)}px 0 0 ${(-w * K / 2).toFixed(1)}px;transform:${tf} scale(${(1 / K).toFixed(4)});${st}">${inner ? `<div class="fi" style="width:${w}px;height:${h}px;transform:scale(${K})">${inner}</div>` : ''}</div>`;
   const bb = (cls, x, y, z, inner = '', st = '') => `<div class="${cls}" style="transform:translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,${z.toFixed(0)}px);${st}">${inner}</div>`;
-  const SHROOM = `<svg viewBox="-60 -40 220 190" class="sh"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="70" rx="105" ry="80" fill="var(--c)" opacity=".28" style="mask:none"/><ellipse cx="50" cy="126" rx="40" ry="5" fill="var(--c)" opacity=".45"/><path d="M42 58Q37 96 35 128H65Q63 96 58 58Z" fill="#EAD7C3" opacity=".9"/><path d="M4 62Q8 14 50 10Q92 14 96 62Q50 74 4 62Z" fill="var(--c)"/><path d="M14 40Q30 18 50 16" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none"/><g fill="#fff" opacity=".55"><circle cx="34" cy="34" r="5"/><circle cx="62" cy="28" r="6"/><circle cx="76" cy="46" r="4"/></g><path d="M8 62Q50 74 92 62" stroke="#fff" stroke-opacity=".35" fill="none"/></svg>`;
+  const SHROOM = `<svg viewBox="-60 -40 220 190" class="sh"><ellipse cx="50" cy="70" rx="105" ry="80" fill="var(--c)" opacity=".28"/><ellipse cx="50" cy="126" rx="40" ry="5" fill="var(--c)" opacity=".45"/><path d="M42 58Q37 96 35 128H65Q63 96 58 58Z" fill="#EAD7C3" opacity=".9"/><path d="M4 62Q8 14 50 10Q92 14 96 62Q50 74 4 62Z" fill="var(--c)"/><path d="M14 40Q30 18 50 16" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none"/><g fill="#fff" opacity=".55"><circle cx="34" cy="34" r="5"/><circle cx="62" cy="28" r="6"/><circle cx="76" cy="46" r="4"/></g><path d="M8 62Q50 74 92 62" stroke="#fff" stroke-opacity=".35" fill="none"/></svg>`;
+  const holeMask = dx => { const m = `radial-gradient(ellipse calc(240px*var(--k)) calc(310px*var(--k)) at ${dx}% 68%,transparent 98%,#000 100%)`; return `-webkit-mask-image:${m};mask-image:${m}`; };
+  // glowing mycelium threads on the floor, plus a trail of light along the way through
+  const floorArt = (L, q) => {
+    const W = L.W; let d = '';
+    const grow = (x, y, a, n, depth) => {
+      let p = `M${x.toFixed(0)} ${y.toFixed(0)}`;
+      for (let j = 0; j < n; j++) {
+        a += (rnd() - .5) * .9; x += Math.cos(a) * 46; y += Math.sin(a) * 46;
+        p += `L${x.toFixed(0)} ${y.toFixed(0)}`;
+        if (depth < 2 && rnd() < .3) grow(x, y, a + (rnd() > .5 ? .8 : -.8), Math.max(3, n - j - 2), depth + 1);
+      }
+      d += p;
+    };
+    for (let k = 0; k < 8; k++) {
+      const side = k % 3;
+      if (side === 0) grow(0, rnd() * D3, (rnd() - .5) * .8, 9, 0);
+      else if (side === 1) grow(W, rnd() * D3, Math.PI + (rnd() - .5) * .8, 9, 0);
+      else grow(rnd() * W, 0, Math.PI / 2 + (rnd() - .5) * .8, 9, 0);
+    }
+    const P = ([x, z]) => `${(x + W / 2).toFixed(0)} ${(z + D3).toFixed(0)}`;
+    const trail = `M${P(q[0])}C${P(q[1])} ${P(q[2])} ${P(q[3])}`;
+    return `<svg class="myc" width="${W}" height="${D3}" viewBox="0 0 ${W} ${D3}"><path class="m-glow" d="${d}"/><path class="m-core" d="${d}"/><path class="trail-glow" d="${trail}"/><path class="trail" d="${trail}"/></svg>`;
+  };
   cam.innerHTML = R3.map((r, i) => {
     seed = 101 + i * 37;
-    const W = r.W || 1500, z0 = -i * D3, zc = z0 - D3 / 2;
+    const L = LAY[i], W = L.W, zc = -D3 / 2, q = ctrl(L);
     const vars = `--w1:${r.wall[0]};--w2:${r.wall[1]};--g1:${r.g1};--g2:${r.g2};--l:${r.light};--gill:${r.gill};--pool:${r.pool}`;
-    let side = '', back = `<div class="ring"></div><div class="sign"><span>${String(i + 1).padStart(2, '0')}</span>${r.sign}</div>`;
-    if (r.extra === 'ports') side = '<i class="port" style="left:22%;top:20%"></i><i class="port" style="left:62%;top:26%"></i>';
-    if (r.extra === 'frames') side = '<i class="frame" style="left:12%"></i><i class="frame" style="left:42%"></i><i class="frame" style="left:72%"></i>';
+    const nx = R3[i + 1];
+    const doorTo = `<div class="sign"><span>${nx ? String(i + 2).padStart(2, '0') : '→'}</span>${nx ? nx.sign : 'Outside'}</div>`;
+    const arch = dx => `<div class="ring" style="left:${dx}%"></div>${doorTo.replace('class="sign"', `class="sign" style="left:${dx}%"`)}`;
+    const fake = dx => `<div class="fake" style="left:${dx}%"></div>`;
+    // door position along each wall, in % of that wall's width (null = no door)
+    const dL = L.e === 'L' ? 62 : null, dR = L.e === 'R' ? 38 : null;
+    const deco = dx => {
+      const ok = p => dx === null || Math.abs(p - dx) > 24;
+      let s = '';
+      if (r.extra === 'ports') [24, 50, 78].filter(ok).slice(0, 2).forEach(p => { s += `<i class="port" style="left:${p - 9}%;top:20%"></i>`; });
+      if (r.extra === 'frames') [16, 44, 72].filter(ok).forEach(p => { s += `<i class="frame" style="left:${p - 7}%"></i>`; });
+      return s;
+    };
+    // a dead-end archway on a blank wall makes it feel like a maze
+    const sideL = dL !== null ? arch(dL) : (r.fake && L.e === 'R' ? fake(44) : '') + deco(null);
+    const sideR = dR !== null ? arch(dR) : (r.fake && L.e === 'L' ? fake(56) : '') + deco(null);
+    let back = L.e === 'S' ? arch(50) : fake(50);
     if (r.extra === 'mandala') back += '<div class="mandala"></div>';
-    let s = `<div class="r3" data-i="${i}" style="${vars}">`;
-    s += face('floor', W, D3, `translate3d(0,${H3 / 2}px,${zc}px) rotateX(90deg)`);
+    let s = `<div class="r3" data-i="${i}" style="${vars};transform:translate3d(${L.ox.toFixed(0)}px,0,${L.oz.toFixed(0)}px) rotateY(${L.ps}deg)">`;
+    s += face('floor', W, D3, `translate3d(0,${H3 / 2}px,${zc}px) rotateX(90deg)`, floorArt(L, q));
     s += face('ceil', W, D3, `translate3d(0,${-H3 / 2}px,${zc}px) rotateX(-90deg)`);
-    s += face('wall side', D3, H3, `translate3d(${-W / 2}px,0,${zc}px) rotateY(90deg)`, side);
-    s += face('wall side', D3, H3, `translate3d(${W / 2}px,0,${zc}px) rotateY(-90deg)`, side);
-    s += face('wall back', W, H3, `translate3d(0,0,${z0 - D3}px)`, back);
-    if (r.extra === 'daylight') s += face('day', 4200, 2600, `translate3d(0,0,${z0 - D3 - 900}px)`);
-    const lights = r.extra === 'bulb' ? [[0, -H3 * .3, zc]] : [[-W * .3, -H3 * .26, z0 - D3 * .3], [W * .3, -H3 * .2, z0 - D3 * .62], [0, -H3 * .36, z0 - D3 * .92]];
+    s += face('wall side', D3, H3, `translate3d(${-W / 2}px,0,${zc}px) rotateY(90deg)`, dL !== null ? arch(dL) + deco(dL) : sideL, dL !== null ? holeMask(dL) : '');
+    s += face('wall side', D3, H3, `translate3d(${W / 2}px,0,${zc}px) rotateY(-90deg)`, dR !== null ? arch(dR) + deco(dR) : sideR, dR !== null ? holeMask(dR) : '');
+    s += face('wall back', W, H3, `translate3d(0,0,${-D3}px)`, back, L.e === 'S' ? holeMask(50) : '');
+    if (r.extra === 'daylight') s += face('day', 4200, 2600, `translate3d(0,0,${-D3 - 900}px)`);
+    const lights = r.extra === 'bulb' ? [[0, -H3 * .3, zc]] : [[-W * .3, -H3 * .26, -D3 * .3], [W * .3, -H3 * .2, -D3 * .62], [0, -H3 * .36, -D3 * .92]];
     lights.forEach(([x, y, z], k) => { s += bb(`orb${r.extra === 'bulb' ? ' bulb' : ''}${r.flicker === 'none' ? ' steady' : r.flicker === 'hard' ? ' hard' : ''}${r.shift && k !== 1 ? ' shift' : ''}`, x, y, z, '', `animation-delay:${(-rnd() * 5).toFixed(1)}s`); });
+    // keep mushrooms out of the doorway on the side you leave by
+    const spot = (dir, lo, span) => {
+      let z = D3 * (lo + span * rnd());
+      if ((L.e === 'L' && dir < 0) || (L.e === 'R' && dir > 0)) if (Math.abs(z - ZD) < 360) z = z < ZD ? ZD - 380 - rnd() * 200 : Math.min(D3 - 120, ZD + 380 + rnd() * 120);
+      return -z;
+    };
     r.shrooms.forEach((c, k) => {
       const big = 150 + rnd() * 260, dir = k % 2 ? 1 : -1;
-      s += bb('shroom', dir * (W / 2 - 120 - rnd() * 160), H3 / 2, z0 - D3 * (.18 + .62 * rnd()), SHROOM, `--c:${c};--sw:${(big * .77).toFixed(0)}px;--sh:${big.toFixed(0)}px`);
-      if (r.n > 10) { const sm = 60 + rnd() * 70; s += bb('shroom', -dir * (W / 2 - 90 - rnd() * 120), H3 / 2, z0 - D3 * (.15 + .7 * rnd()), SHROOM, `--c:${r.shrooms[(k + 1) % r.shrooms.length]};--sw:${(sm * .77).toFixed(0)}px;--sh:${sm.toFixed(0)}px`); }
+      s += bb('shroom', dir * (W / 2 - 120 - rnd() * 160), H3 / 2, spot(dir, .18, .62), SHROOM, `--c:${c};--sw:${(big * .77).toFixed(0)}px;--sh:${big.toFixed(0)}px`);
+      if (r.n > 10) { const sm = 60 + rnd() * 70; s += bb('shroom', -dir * (W / 2 - 90 - rnd() * 120), H3 / 2, spot(-dir, .15, .7), SHROOM, `--c:${r.shrooms[(k + 1) % r.shrooms.length]};--sw:${(sm * .77).toFixed(0)}px;--sh:${sm.toFixed(0)}px`); }
     });
-    for (let k = 0; k < Math.ceil(r.n / 2); k++) s += bb('sp', (rnd() - .5) * W * .9, (rnd() - .55) * H3 * .8, z0 - D3 * (.05 + .95 * rnd()), '<i></i>', `--c:${r.spores[k % r.spores.length]};--d:${(5 + rnd() * 7).toFixed(1)}s;--dl:${(-rnd() * 8).toFixed(1)}s`);
-    if (r.extra === 'pills') [[-260, -40, .4], [40, -150, .55], [300, -10, .7]].forEach(([x, y, z], k) => { s += bb('pill3', x, y, z0 - D3 * z, `<i style="animation-delay:${-k * 3}s"></i>`); });
-    if (r.extra === 'tubes') [[-W / 2 + 110, .3], [-W / 2 + 110, .6], [W / 2 - 110, .4], [W / 2 - 110, .75]].forEach(([x, z]) => { s += bb('tube', x, H3 / 2, z0 - D3 * z); });
+    // a cluster of small glowing mushrooms marks the way out
+    const [gx, gz] = L.e === 'S' ? [W / 2 - 150, -D3 + 140] : [(L.e === 'L' ? -1 : 1) * (W / 2 - 110), -ZD + 330];
+    [[0, 0, 95], [60, -50, 70], [-40, 60, 55]].forEach(([ax, az, h], k) => { s += bb('shroom', gx + (L.e === 'R' ? -ax : ax), H3 / 2, gz + az, SHROOM, `--c:${r.light};--sw:${(h * .77).toFixed(0)}px;--sh:${h}px`); });
+    for (let k = 0; k < Math.ceil(r.n / 2); k++) s += bb('sp', (rnd() - .5) * W * .9, (rnd() - .55) * H3 * .8, -D3 * (.05 + .95 * rnd()), '<i></i>', `--c:${r.spores[k % r.spores.length]};--d:${(5 + rnd() * 7).toFixed(1)}s;--dl:${(-rnd() * 8).toFixed(1)}s`);
+    if (r.extra === 'pills') [[-260, -40, .4], [40, -150, .55], [300, -10, .7]].forEach(([x, y, z], k) => { s += bb('pill3', x, y, -D3 * z, `<i style="animation-delay:${-k * 3}s"></i>`); });
+    if (r.extra === 'tubes') [[-W / 2 + 110, .3], [-W / 2 + 110, .85], [W / 2 - 110, .4], [W / 2 - 110, .75]].forEach(([x, z]) => { s += bb('tube', x, H3 / 2, -D3 * z); });
     return s + '</div>';
   }).join('');
   const r3 = $$('.r3', cam);
-  let PERS = 720, Bs = [], curZ = 0, look = [0, 0], lookT = [0, 0];
+  let PERS = 720, Bs = [], curS = 0, look = [0, 0], lookT = [0, 0], here3 = { x: 0, z: 0, h: 0 };
   const figs = $$('.room .fig-col');
   const fitSticky = () => {
     // fits under the 60px bar: pin it whole. Taller than the window: let it scroll fully in, then pin by its bottom edge.
@@ -529,44 +606,49 @@
     Bs = rooms.map(r => r.getBoundingClientRect().top + scrollY - vh * .6);
     Bs.push($('#sources').getBoundingClientRect().top + scrollY - vh * .6);
   };
-  const targetZ = () => {
-    const s = scrollY;
-    if (!Bs.length || s < Bs[0]) return [0, 0];
+  // scroll position to distance walked along the maze path
+  const targetS = () => {
+    const sc = scrollY;
+    if (!Bs.length || sc < Bs[0]) return [0, 0];
     for (let i = 0; i < rooms.length; i++) {
-      if (s < Bs[i + 1]) {
-        const t = (s - Bs[i]) / (Bs[i + 1] - Bs[i]);
-        const f = reduce ? .5 : t + .8 / (2 * Math.PI) * Math.sin(2 * Math.PI * t);
-        return [-(i + f) * D3, 0];
+      if (sc < Bs[i + 1]) {
+        const t = (sc - Bs[i]) / (Bs[i + 1] - Bs[i]);
+        const f = reduce ? .5 : t + .8 / (2 * Math.PI) * Math.sin(2 * Math.PI * t); // linger mid-room, hurry through doors
+        return [RS[i] + f * (RS[i + 1] - RS[i]), 0];
       }
     }
-    const out = Math.min(1, (s - Bs[rooms.length]) / innerHeight);
-    return [-(rooms.length + .3 * out) * D3, out];
+    const out = Math.min(1, (sc - Bs[rooms.length]) / innerHeight);
+    return [TOTAL + .3 * D3 * out, out];
   };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') lookT = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; }, { passive: true });
-  let lastT = 0;
+  let lastT = 0, onMap = null;
   const frame = now => {
     requestAnimationFrame(frame);
     if (document.hidden) { lastT = 0; return; }
     const dt = lastT ? Math.min(100, now - lastT) : 16; lastT = now;
-    const [tz, out] = targetZ();
+    const [ts, out] = targetS();
     // follow the scroll on real time (not per frame), so dropped frames never make the camera fall behind
-    curZ = reduce ? tz : tz + (curZ - tz) * Math.exp(-dt / 90);
-    if (Math.abs(tz - curZ) < .2) curZ = tz;
+    curS = reduce ? ts : ts + (curS - ts) * Math.exp(-dt / 90);
+    if (Math.abs(ts - curS) < .2) curS = ts;
     const lk = 1 - Math.exp(-dt / 350);
     look = look.map((v, i) => v + (lookT[i] - v) * lk);
-    const d = -curZ, ph = 2 * Math.PI * d / D3, still = reduce ? 0 : 1;
-    const cx = Math.sin(ph) * 90 * still;
-    const bob = Math.sin(d / 150) * 7 * still;
-    const roll = (Math.sin(d / 320) * .6 + Math.sin(now / 1700) * .35) * still;
-    const yaw = (-look[0] * 9 - Math.sin(ph) * 5) * still;
+    const [x, z] = at(curS), head = headAt(curS), still = reduce ? 0 : 1;
+    const bob = Math.sin(curS / 150) * 7 * still;
+    const roll = (Math.sin(curS / 320) * .6 + Math.sin(now / 1700) * .35) * still;
+    const yaw = -head + look[0] * 9 * still;
     const pitch = (look[1] * 6 + Math.sin(now / 2300) * .6) * still;
-    cam.style.transform = `translateZ(${PERS}px) rotateZ(${roll.toFixed(3)}deg) rotateX(${pitch.toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg) translate3d(${(-cx).toFixed(1)}px,${(-(EYE + bob)).toFixed(1)}px,${(-curZ).toFixed(1)}px)`;
+    cam.style.transform = `translateZ(${PERS}px) rotateZ(${roll.toFixed(3)}deg) rotateX(${pitch.toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg) translate3d(${(-x).toFixed(1)}px,${(-(EYE + bob)).toFixed(1)}px,${(-z).toFixed(1)}px)`;
+    here3 = { x, z, h: head };
+    let cur = 0;
+    while (cur < R3.length - 1 && curS >= RS[cur + 1]) cur++;
     r3.forEach((el, i) => {
-      const show = curZ > -(i + 1) * D3 - 40 && -i * D3 > curZ - 2.4 * D3;
+      // the room you're in, the next two along the path, and the last one for a moment after its doorway
+      const show = (i >= cur && i <= cur + 2) || (i === cur - 1 && curS - RS[cur] < 260);
       // visibility (not display) keeps each room's layers built, so a room appearing ahead costs no rebuild
       const v = show ? 'visible' : 'hidden';
       if (el.style.visibility !== v) el.style.visibility = v;
     });
+    if (onMap) onMap();
     const op = inTour ? smooth(.86, .98, reduce ? 1 : tourProgress()) : 1 - .55 * out;
     vp.style.opacity = op.toFixed(3);
   };
@@ -589,24 +671,37 @@
   const inObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); inObs.unobserve(e.target); } }), { threshold: .12 });
   rooms.forEach(r => inObs.observe(r));
 
-  /* ---------- where am I + the floor plan popover ---------- */
+  /* ---------- where am I + the live map of the maze ---------- */
   const here = $('#here'), planBtn = $('#plan-btn'), planPop = $('#plan-pop'), mini = $('#plan-mini');
-  let activeRoom = null;
-  const drawMini = () => {
-    const W = 400, H = 300;
-    mini.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    renderHouse(mini, { fx: 600, fy: 450, th: 0, ph: 0, s: Math.min(W / 1230, H / 930), ox: .5, oy: .5 }, W, H, { active: activeRoom, here: activeRoom, labels: 1, hit: true });
-  };
+  let activeRoom = null, drawMini, setMapLive;
+  {
+    const boxes = LAY.map(L => {
+      const cs = [[-L.W / 2, 0], [L.W / 2, 0], [L.W / 2, -D3], [-L.W / 2, -D3]].map(([x, z]) => toW(L, x, z));
+      const xs = cs.map(c => c[0]), zs = cs.map(c => c[1]);
+      return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    });
+    const pad = 260, mx0 = Math.min(...boxes.map(b => b.x0)) - pad, mx1 = Math.max(...boxes.map(b => b.x1)) + pad;
+    const mz0 = Math.min(...boxes.map(b => b.z0)) - pad, mz1 = Math.max(...boxes.map(b => b.z1)) + pad;
+    mini.setAttribute('viewBox', `${mx0.toFixed(0)} ${mz0.toFixed(0)} ${(mx1 - mx0).toFixed(0)} ${(mz1 - mz0).toFixed(0)}`);
+    const route = PX.filter((_, k) => k % 2 === 0).map((x, k) => `${x.toFixed(0)},${PZ[k * 2].toFixed(0)}`).join(' ');
+    mini.innerHTML = boxes.map((b, i) => `<g class="rm${R3[i].extra === 'bulb' ? ' dk' : ''}" data-id="${rooms[i].id}" tabindex="0" role="link" aria-label="Walk to ${R3[i].sign}"><rect class="fl" x="${b.x0}" y="${b.z0}" width="${b.x1 - b.x0}" height="${b.z1 - b.z0}" rx="40"/><text class="lbn" x="${(b.x0 + b.x1) / 2}" y="${(b.z0 + b.z1) / 2 - 40}" text-anchor="middle">${String(i + 1).padStart(2, '0')}</text><text class="lbl" x="${(b.x0 + b.x1) / 2}" y="${(b.z0 + b.z1) / 2 + 120}" text-anchor="middle">${R3[i].sign}</text></g>`).join('') +
+      `<polyline class="route" points="${route}"/><g id="mm-me"><circle class="p" r="150"/><path class="arw" d="M0 -150L90 70L0 25L-90 70Z"/></g>`;
+    const me = $('#mm-me', mini);
+    const place = () => { me.setAttribute('transform', `translate(${here3.x.toFixed(0)} ${here3.z.toFixed(0)}) rotate(${(-here3.h).toFixed(1)})`); };
+    drawMini = () => { $$('.rm', mini).forEach(g => g.classList.toggle('on', g.dataset.id === activeRoom)); place(); };
+    setMapLive = on => { onMap = on ? place : null; };
+  }
   const hereObs = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const i = rooms.indexOf(e.target);
     activeRoom = i >= 0 ? e.target.id : null;
-    here.textContent = i >= 0 ? `Room ${i + 1} · ${PLAN.rooms[i].name}` : (e.target.id === 'tour' ? 'Floor plan' : 'Outside');
+    here.textContent = i >= 0 ? `Room ${i + 1} · ${R3[i].sign}` : (e.target.id === 'tour' ? 'Map' : 'Outside');
     if (!planPop.hidden) drawMini();
   }), { rootMargin: '-45% 0px -50% 0px' });
   $$('main > section[id]').forEach(s => hereObs.observe(s));
   const setPop = open => {
     planPop.hidden = !open; planBtn.setAttribute('aria-expanded', String(open));
+    setMapLive(open);
     if (open) drawMini();
   };
   planBtn.addEventListener('click', e => { e.stopPropagation(); setPop(planPop.hidden); });
