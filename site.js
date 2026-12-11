@@ -419,17 +419,20 @@
   $('#stars').innerHTML = Array.from({ length: 170 }, () => `<circle cx="${(rnd() * 4400 - 1400).toFixed(0)}" cy="${(rnd() * 1300 - 650).toFixed(0)}" r="${(rnd() * 1.7 + .3).toFixed(1)}" opacity="${(rnd() * .7 + .2).toFixed(2)}"/>`).join('');
   const FLY = ['#FFB45C', '#FF6FD8', '#6FF2E6', '#FFD27A', '#B79BFF'];
   $('#flies').innerHTML = Array.from({ length: 34 }, (_, i) => `<circle class="fly" cx="${(700 + rnd() * 800).toFixed(0)}" cy="${(420 + rnd() * 520).toFixed(0)}" r="${(rnd() * 2.6 + 1.4).toFixed(1)}" fill="${FLY[i % FLY.length]}" style="animation-delay:${(-rnd() * 9).toFixed(1)}s;animation-duration:${(5 + rnd() * 7).toFixed(1)}s"/>`).join('');
-  let narrow = false;
+  let narrow = false, vb0 = [0, 0, 1000, 1000], zo = [.5, .5], lastZoom = -1;
   const fitExt = () => {
     const SW = innerWidth, SH = innerHeight;
     narrow = SW < 1100;
     let vbW = 1000 * SW / SH, vbH = 1000;
     if (vbW < 780) { vbW = 780; vbH = vbW * SH / SW; }
     const hx = narrow ? .5 : .66;
-    extSvg.setAttribute('viewBox', `${(1080 - hx * vbW).toFixed(1)} ${(1000 - vbH).toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`);
-    ext.style.display = ''; ext.style.transform = 'none';
+    vb0 = [1080 - hx * vbW, 1000 - vbH, vbW, vbH];
+    extSvg.setAttribute('viewBox', vb0.map(v => v.toFixed(1)).join(' '));
+    ext.style.display = '';
+    // the zoom centers on the door: find it as a fraction of the screen
     const d = $('#door-glow').getBoundingClientRect(), e = ext.getBoundingClientRect();
-    ext.style.transformOrigin = `${(d.left + d.width / 2 - e.left).toFixed(1)}px ${(d.top + d.height * .6 - e.top).toFixed(1)}px`;
+    zo = [(d.left + d.width / 2 - e.left) / e.width, (d.top + d.height * .6 - e.top) / e.height];
+    lastZoom = -1;
   };
   const tourProgress = () => {
     const span = tourEl.offsetHeight - innerHeight;
@@ -441,8 +444,16 @@
     inTour = scrollY < tourEl.offsetTop + tourEl.offsetHeight;
     if (!inTour) { ext.style.display = 'none'; flash.style.display = 'none'; return; }
     ext.style.display = ''; flash.style.display = '';
-    const z = smooth(.1, .9, p);
-    ext.style.transform = `scale(${Math.pow(48, z * z).toFixed(4)})`;
+    // zoom toward the door by shrinking the SVG's viewBox, not with a CSS scale(48): a scaled layer made the
+    // browser keep the house drawn 48x too big (about 1 GB), which went black when you scrolled back to the start
+    const z = smooth(.1, .9, p), S = Math.pow(48, z * z);
+    // the fireflies and glows freeze once you start walking in: animated, each one gets its own GPU layer drawn at the zoom
+    ext.classList.toggle('zooming', p > .06);
+    if (Math.abs(S - lastZoom) > 1e-4) {
+      lastZoom = S;
+      const [x0, y0, w, h] = vb0, px = x0 + zo[0] * w, py = y0 + zo[1] * h;
+      extSvg.setAttribute('viewBox', `${(px - zo[0] * w / S).toFixed(2)} ${(py - zo[1] * h / S).toFixed(2)} ${(w / S).toFixed(2)} ${(h / S).toFixed(2)}`);
+    }
     leaf.style.transform = `scaleX(${(1 - smooth(.42, .66, p)).toFixed(3)})`;
     ext.style.opacity = (1 - smooth(.86, .96, p)).toFixed(3);
     flash.style.opacity = (smooth(.7, .86, p) * (1 - smooth(.9, 1, p))).toFixed(3);
@@ -651,6 +662,9 @@
     if (onMap) onMap();
     const op = inTour ? smooth(.86, .98, reduce ? 1 : tourProgress()) : 1 - .55 * out;
     vp.style.opacity = op.toFixed(3);
+    // fully faded out (outside the house): drop the maze from the GPU so its rooms don't sit in memory
+    const vv = op < .005 ? 'hidden' : '';
+    if (vp.style.visibility !== vv) vp.style.visibility = vv;
   };
 
   /* ---------- one scroll + layout loop ---------- */

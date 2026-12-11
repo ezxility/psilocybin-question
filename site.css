@@ -26,7 +26,7 @@
   --serif:"Plex Serif",Georgia,serif;
 }
 *{box-sizing:border-box;min-width:0}
-html{background:var(--paper);scroll-padding-top:60px}
+html{background:var(--paper);scroll-padding-top:60px;overscroll-behavior-y:none}
 body{margin:0;background-color:#07050A;color:var(--ink);font:18px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol,figure,blockquote{margin:0}
 a{color:var(--blue)}
@@ -467,7 +467,7 @@ main{z-index:1}
 #world .flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 60%,#FFF4E0 0,#FFB45C 30%,#E2551A 65%,#3A1006 100%)}
 
 /* outside */
-.ext{position:absolute;inset:0;will-change:transform}
+.ext{position:absolute;inset:0}
 .ext svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #door-leaf{transform-box:fill-box;transform-origin:0 50%}
 .ext .fly{animation:fly 7s ease-in-out infinite alternate;transform-box:fill-box}
@@ -475,6 +475,7 @@ main{z-index:1}
 .ext .wins circle,.ext #door-glow{animation:flick 5s infinite}
 .ext .pulse{animation:glow 6s ease-in-out infinite}
 .ext .minis circle{animation:soft 4s ease-in-out infinite}
+.ext.zooming *{animation:none}
 @keyframes soft{0%,100%{opacity:.12}50%{opacity:.28}}
 .tour-copy h1{text-shadow:0 4px 40px rgba(0,0,0,.6)}
 
